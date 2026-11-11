@@ -168,7 +168,7 @@ async fn main() -> Result<(), QdrantError> {
                 .filter(Filter::must([Condition::nested(
                     "offers",
                     Filter::must([
-                        Condition::matches("color", "red".to_string()),
+                        Condition::matches_keyword("color", "red"),
                         Condition::range(
                             "price",
                             Range {

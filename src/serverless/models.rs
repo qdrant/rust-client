@@ -525,7 +525,7 @@ impl BoolIndex {
 ///         Condition::nested(
 ///             "offers",
 ///             Filter::must([
-///                 Condition::matches("color", "red".to_string()),
+///                 Condition::matches_keyword("color", "red"),
 ///                 Condition::range("price", Range { lt: Some(20.0), ..Default::default() }),
 ///             ]),
 ///         ),
