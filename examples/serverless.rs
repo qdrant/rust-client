@@ -12,16 +12,17 @@
 //! - the `Code` tokenizer for source code snippets
 //! - nested payload indexes over the objects of an array (`offers[].color`)
 //! - collection stats from `get_collection` / `list_collections`
+//! - facet counts over the keyword index of `color`
 //!
 //! ```bash
 //! cargo run --example serverless --features serde
 //! ```
 
 use qdrant_client::serverless::{
-    CollectionConfig, CollectionStatus, Condition, DenseVectorConfig, Distance, Filter, FloatIndex,
-    KeywordIndex, ListCollectionsBuilder, Payload, PointStruct, QdrantError, QdrantServerless,
-    Query, QueryPointsBuilder, Range, TextIndex, TextQueryBuilder, Tokenizer, UpdatesStatus,
-    UpsertPointsBuilder,
+    CollectionConfig, CollectionStatus, Condition, DenseVectorConfig, Distance, FacetCountsBuilder,
+    Filter, FloatIndex, KeywordIndex, ListCollectionsBuilder, Payload, PointStruct, QdrantError,
+    QdrantServerless, Query, QueryPointsBuilder, Range, TextIndex, TextQueryBuilder, Tokenizer,
+    UpdatesStatus, UpsertPointsBuilder,
 };
 
 #[tokio::main]
@@ -181,6 +182,14 @@ async fn main() -> Result<(), QdrantError> {
         )
         .await?;
     println!("nested filter query: {hits:?}");
+
+    // facet: number of points per `color` value, using the keyword index of `color`
+    let facets = client
+        .facet(FacetCountsBuilder::new(collection_name, "color").limit(10))
+        .await?;
+    for hit in facets.hits {
+        println!("facet color={:?}: {} points", hit.value, hit.count);
+    }
 
     client.delete_collection(collection_name).await?;
     Ok(())
