@@ -19,10 +19,10 @@ use crate::auth::MetadataInterceptor;
 use crate::config::{AsOptionApiKey, AsTimeout, CompressionEncoding, QdrantConfig};
 use crate::qdrant::{
     ClearPayloadPoints, CountPoints, CountResponse, DeletePayloadPoints, DeletePointVectors,
-    DeletePoints, GetPoints, GetResponse, PointsOperationResponse, QueryBatchPoints,
-    QueryBatchResponse, QueryGroupsResponse, QueryPointGroups, QueryPoints, QueryResponse,
-    ScrollPoints, ScrollResponse, SetPayloadPoints, UpdateBatchPoints, UpdateBatchResponse,
-    UpdatePointVectors, UpsertPoints,
+    DeletePoints, FacetCounts, FacetResponse, GetPoints, GetResponse, PointsOperationResponse,
+    QueryBatchPoints, QueryBatchResponse, QueryGroupsResponse, QueryPointGroups, QueryPoints,
+    QueryResponse, ScrollPoints, ScrollResponse, SetPayloadPoints, UpdateBatchPoints,
+    UpdateBatchResponse, UpdatePointVectors, UpsertPoints,
 };
 use crate::qdrant_client::QdrantResult;
 use crate::serverless::conversions::{
@@ -420,6 +420,34 @@ impl QdrantServerless {
         request.read_consistency = None;
         request.shard_key_selector = None;
         self.points.count(request).await
+    }
+
+    /// Get the amount of points for each unique value of a payload field.
+    ///
+    /// The field needs a payload index that supports exact match (keyword,
+    /// integer with lookup, uuid or bool).
+    ///
+    /// ```no_run
+    ///# use qdrant_client::serverless::{QdrantError, QdrantServerless};
+    /// use qdrant_client::serverless::{Condition, FacetCountsBuilder, Filter};
+    ///
+    ///# async fn facets(client: &QdrantServerless)
+    ///# -> Result<(), QdrantError> {
+    /// let ten_most_common_colors = client
+    ///     .facet(
+    ///         FacetCountsBuilder::new("my-collection", "color")
+    ///             .limit(10)
+    ///             .filter(Filter::must([Condition::matches("in_stock", true)])),
+    ///     )
+    ///     .await?;
+    ///# Ok(())
+    ///# }
+    /// ```
+    pub async fn facet(&self, request: impl Into<FacetCounts>) -> QdrantResult<FacetResponse> {
+        let mut request = request.into();
+        request.read_consistency = None;
+        request.shard_key_selector = None;
+        self.points.facet(request).await
     }
 
     /// Insert or update points.
