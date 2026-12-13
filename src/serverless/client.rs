@@ -10,6 +10,7 @@
 //! serverless CollectionsService.
 
 use std::future::Future;
+use std::time::Duration;
 
 use tonic::codegen::InterceptedService;
 use tonic::transport::{Channel, Uri};
@@ -197,6 +198,14 @@ impl QdrantServerlessBuilder {
     /// Add a custom header to send with every request.
     pub fn header(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.config.custom_headers.push((key.into(), value.into()));
+        self
+    }
+
+    /// Set the interval between HTTP/2 keep-alive pings, or `None` to disable them.
+    ///
+    /// Defaults to 10 seconds.
+    pub fn keep_alive_interval(mut self, interval: Option<Duration>) -> Self {
+        self.config.keep_alive_interval = interval;
         self
     }
 
