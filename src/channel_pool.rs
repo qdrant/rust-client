@@ -61,6 +61,8 @@ impl ChannelPool {
         let endpoint = Channel::builder(self.uri.clone())
             .timeout(self.grpc_timeout)
             .connect_timeout(self.connection_timeout)
+            // hyper sends no pings without an interval, so keep_alive_while_idle alone does nothing
+            .http2_keep_alive_interval(Duration::from_secs(10))
             .keep_alive_while_idle(self.keep_alive_while_idle)
             .user_agent(version_info)
             .expect("Version info should be a valid header value");
