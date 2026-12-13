@@ -105,6 +105,7 @@ impl Qdrant {
                 config.uri.parse::<Uri>()?,
                 config.timeout,
                 config.connect_timeout,
+                config.keep_alive_interval,
                 config.keep_alive_while_idle,
                 1, // No need to create a pool for the health check.
             );
@@ -162,6 +163,7 @@ impl Qdrant {
             config.uri.parse::<Uri>()?,
             config.timeout,
             config.connect_timeout,
+            config.keep_alive_interval,
             config.keep_alive_while_idle,
             config.pool_size,
         );

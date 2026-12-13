@@ -27,7 +27,15 @@ pub struct QdrantConfig {
     /// Timeout for connecting to the Qdrant server
     pub connect_timeout: Duration,
 
-    /// Whether to keep idle connections active
+    /// Interval between HTTP/2 keep-alive pings.
+    ///
+    /// `None` disables keep-alive pings entirely, in which case
+    /// [`keep_alive_while_idle`](Self::keep_alive_while_idle) has no effect.
+    pub keep_alive_interval: Option<Duration>,
+
+    /// Whether to send keep-alive pings while the connection has no open requests.
+    ///
+    /// Only takes effect when [`keep_alive_interval`](Self::keep_alive_interval) is set.
     pub keep_alive_while_idle: bool,
 
     /// Optional API key or token to use for authorization
@@ -127,6 +135,23 @@ impl QdrantConfig {
         self
     }
 
+    /// Set the interval between HTTP/2 keep-alive pings, or `None` to disable them
+    ///
+    /// Defaults to 10 seconds. Without an interval no keep-alive pings are sent, and
+    /// [`keep_alive_while_idle()`](fn@Self::keep_alive_while_idle) has no effect.
+    ///
+    /// ```rust,no_run
+    /// use qdrant_client::Qdrant;
+    ///
+    /// let client = Qdrant::from_url("http://localhost:6334")
+    ///     .keep_alive_interval(Some(std::time::Duration::from_secs(30)))
+    ///     .build();
+    /// ```
+    pub fn keep_alive_interval(mut self, interval: Option<Duration>) -> Self {
+        self.keep_alive_interval = interval;
+        self
+    }
+
     /// Set the timeout for this client
     ///
     /// ```rust,no_run
@@ -189,6 +214,13 @@ impl QdrantConfig {
     /// Also see [`connect_timeout()`](fn@Self::connect_timeout).
     pub fn set_connect_timeout(&mut self, connect_timeout: Duration) {
         self.connect_timeout = connect_timeout;
+    }
+
+    /// Set the interval between HTTP/2 keep-alive pings, or `None` to disable them
+    ///
+    /// Also see [`keep_alive_interval()`](fn@Self::keep_alive_interval).
+    pub fn set_keep_alive_interval(&mut self, interval: Option<Duration>) {
+        self.keep_alive_interval = interval;
     }
 
     /// Set whether to keep the connection alive when idle
@@ -257,6 +289,7 @@ impl Default for QdrantConfig {
             uri: String::from("http://localhost:6334"),
             timeout: Duration::from_secs(5),
             connect_timeout: Duration::from_secs(5),
+            keep_alive_interval: Some(Duration::from_secs(10)),
             keep_alive_while_idle: true,
             api_key: None,
             compression: None,
