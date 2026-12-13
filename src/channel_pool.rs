@@ -14,6 +14,7 @@ pub struct ChannelPool {
     uri: Uri,
     grpc_timeout: Duration,
     connection_timeout: Duration,
+    keep_alive_interval: Option<Duration>,
     keep_alive_while_idle: bool,
     pool_size: usize,
 }
@@ -23,6 +24,7 @@ impl ChannelPool {
         uri: Uri,
         grpc_timeout: Duration,
         connection_timeout: Duration,
+        keep_alive_interval: Option<Duration>,
         keep_alive_while_idle: bool,
         mut pool_size: usize,
     ) -> Self {
@@ -35,6 +37,7 @@ impl ChannelPool {
             uri,
             grpc_timeout,
             connection_timeout,
+            keep_alive_interval,
             keep_alive_while_idle,
             pool_size,
         }
@@ -58,14 +61,18 @@ impl ChannelPool {
         let rust_client_version = env!("CARGO_PKG_VERSION").to_string();
         let version_info = format!("rust-client/{rust_client_version}");
 
-        let endpoint = Channel::builder(self.uri.clone())
+        let mut endpoint = Channel::builder(self.uri.clone())
             .timeout(self.grpc_timeout)
             .connect_timeout(self.connection_timeout)
-            // hyper sends no pings without an interval, so keep_alive_while_idle alone does nothing
-            .http2_keep_alive_interval(Duration::from_secs(10))
             .keep_alive_while_idle(self.keep_alive_while_idle)
             .user_agent(version_info)
             .expect("Version info should be a valid header value");
+
+        // Without an interval hyper sends no HTTP/2 pings at all, and
+        // `keep_alive_while_idle` alone has no effect.
+        if let Some(interval) = self.keep_alive_interval {
+            endpoint = endpoint.http2_keep_alive_interval(interval);
+        }
 
         let endpoint = if tls {
             let tls_config = ClientTlsConfig::new().with_native_roots();
@@ -168,6 +175,7 @@ fn require_get_channel_fn_to_be_send() {
             Uri::from_static(""),
             Duration::from_millis(0),
             Duration::from_millis(0),
+            None,
             false,
             2,
         )
@@ -187,6 +195,7 @@ mod test {
             Uri::from_static("http://localhost:6444"),
             Duration::default(),
             Duration::default(),
+            None,
             false,
             5,
         );
