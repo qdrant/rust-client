@@ -254,32 +254,17 @@ impl Qdrant {
     ///
     /// ```no_run
     ///# use qdrant_client::{Qdrant, QdrantError};
-    ///# async fn create_snapshot(client: &Qdrant)
-    ///# -> Result<(), QdrantError> {
-    /// client.create_full_snapshot().await?;
-    ///# Ok(())
-    ///# }
-    /// ```
-    ///
-    /// Documentation: <https://qdrant.tech/documentation/concepts/snapshots/#create-full-storage-snapshot>
-    pub async fn create_full_snapshot(&self) -> QdrantResult<CreateSnapshotResponse> {
-        self.create_full_snapshot_with_options(CreateFullSnapshotRequest::default())
-            .await
-    }
-
-    /// Create full snapshot of this entire node, with options.
-    ///
-    /// <div class="warning">Only supported in single-node deployment. Multi-node (<a href="https://qdrant.tech/documentation/guides/distributed_deployment/">distributed</a>) mode is not supported.</div>
-    ///
-    /// ```no_run
-    ///# use qdrant_client::{Qdrant, QdrantError};
     /// use qdrant_client::qdrant::CreateFullSnapshotRequestBuilder;
     ///
     ///# async fn create_snapshot(client: &Qdrant)
     ///# -> Result<(), QdrantError> {
+    /// client
+    ///     .create_full_snapshot(CreateFullSnapshotRequestBuilder::new())
+    ///     .await?;
+    ///
     /// // Create the snapshot in the background, without waiting for it
     /// client
-    ///     .create_full_snapshot_with_options(CreateFullSnapshotRequestBuilder::new().wait(false))
+    ///     .create_full_snapshot(CreateFullSnapshotRequestBuilder::new().wait(false))
     ///     .await?;
     ///# Ok(())
     ///# }
@@ -288,7 +273,7 @@ impl Qdrant {
     /// With `wait(false)` the response has no `snapshot_description`.
     ///
     /// Documentation: <https://qdrant.tech/documentation/concepts/snapshots/#create-full-storage-snapshot>
-    pub async fn create_full_snapshot_with_options(
+    pub async fn create_full_snapshot(
         &self,
         request: impl Into<CreateFullSnapshotRequest>,
     ) -> QdrantResult<CreateSnapshotResponse> {

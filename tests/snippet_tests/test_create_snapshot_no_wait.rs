@@ -24,7 +24,7 @@ async fn test_create_snapshot_no_wait() {
 
         // Same for full snapshots
         client
-            .create_full_snapshot_with_options(CreateFullSnapshotRequestBuilder::new().wait(false))
+            .create_full_snapshot(CreateFullSnapshotRequestBuilder::new().wait(false))
             .await?;
 
         client

@@ -585,7 +585,7 @@ mod tests {
             .await?;
 
         let response = client
-            .create_full_snapshot_with_options(CreateFullSnapshotRequestBuilder::new().wait(true))
+            .create_full_snapshot(CreateFullSnapshotRequestBuilder::new().wait(true))
             .await?;
         let full = response.snapshot_description.unwrap();
         client
