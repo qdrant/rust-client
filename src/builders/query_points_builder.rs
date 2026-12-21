@@ -34,6 +34,8 @@ pub struct QueryPointsBuilder {
     pub(crate) lookup_from: Option<Option<LookupLocation>>,
     /// If set, overrides global timeout setting for this request. Unit is seconds.
     pub(crate) timeout: Option<Option<u64>>,
+    /// Options for returning the score of each point in every prefetch of the request.
+    with_prefetch_scores: Option<with_prefetch_scores_selector::SelectorOptions>,
 }
 
 impl QueryPointsBuilder {
@@ -140,6 +142,21 @@ impl QueryPointsBuilder {
         new
     }
 
+    /// Return the score of each point in every prefetch of the request. Default is false.
+    ///
+    /// The results are available in [`ScoredPoint::prefetch`], where element `i` belongs to
+    /// prefetch `i` of the request.
+    pub fn with_prefetch_scores<
+        VALUE: core::convert::Into<with_prefetch_scores_selector::SelectorOptions>,
+    >(
+        self,
+        value: VALUE,
+    ) -> Self {
+        let mut new = self;
+        new.with_prefetch_scores = Option::Some(value.into());
+        new
+    }
+
     fn build_inner(self) -> Result<QueryPoints, QueryPointsBuilderError> {
         Ok(QueryPoints {
             collection_name: match self.collection_name {
@@ -164,6 +181,7 @@ impl QueryPointsBuilder {
             shard_key_selector: self.shard_key_selector.unwrap_or_default(),
             lookup_from: self.lookup_from.unwrap_or_default(),
             timeout: self.timeout.unwrap_or_default(),
+            with_prefetch_scores: { convert_option(&self.with_prefetch_scores) },
         })
     }
     /// Create an empty builder, with all fields set to `None` or `PhantomData`.
@@ -184,6 +202,7 @@ impl QueryPointsBuilder {
             shard_key_selector: core::default::Default::default(),
             lookup_from: core::default::Default::default(),
             timeout: core::default::Default::default(),
+            with_prefetch_scores: core::default::Default::default(),
         }
     }
 }

@@ -7,6 +7,9 @@ pub struct DeleteSnapshotRequestBuilder {
     pub(crate) collection_name: Option<String>,
     /// Name of the collection snapshot
     pub(crate) snapshot_name: Option<String>,
+    /// Wait until the snapshot is deleted? Default is true.
+    /// If false, the snapshot is deleted in the background.
+    pub(crate) wait: Option<Option<bool>>,
 }
 
 impl DeleteSnapshotRequestBuilder {
@@ -20,6 +23,14 @@ impl DeleteSnapshotRequestBuilder {
     pub fn snapshot_name(self, value: String) -> Self {
         let mut new = self;
         new.snapshot_name = Option::Some(value);
+        new
+    }
+
+    /// Wait until the snapshot is deleted? Default is true.
+    /// If false, the snapshot is deleted in the background.
+    pub fn wait(self, value: bool) -> Self {
+        let mut new = self;
+        new.wait = Option::Some(Option::Some(value));
         new
     }
 
@@ -41,6 +52,7 @@ impl DeleteSnapshotRequestBuilder {
                     ));
                 }
             },
+            wait: self.wait.unwrap_or_default(),
         })
     }
     /// Create an empty builder, with all fields set to `None` or `PhantomData`.
@@ -48,6 +60,7 @@ impl DeleteSnapshotRequestBuilder {
         Self {
             collection_name: core::default::Default::default(),
             snapshot_name: core::default::Default::default(),
+            wait: core::default::Default::default(),
         }
     }
 }

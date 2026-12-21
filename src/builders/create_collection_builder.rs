@@ -41,6 +41,10 @@ pub struct CreateCollectionBuilder {
     pub(crate) payload: Option<Option<PayloadStorageParams>>,
     /// Configuration of the point id tracker
     pub(crate) id_tracker: Option<Option<IdTrackerParams>>,
+    /// How a search that rescores quantized results splits the rescoring across segments.
+    /// Default: [`RescoringStrategy::RescoringAuto`].
+    /// Transitional setting, expected to be deprecated in a future release.
+    pub(crate) rescoring_strategy: Option<Option<i32>>,
 }
 
 #[allow(clippy::all)]
@@ -164,6 +168,15 @@ impl CreateCollectionBuilder {
         new
     }
 
+    /// How a search that rescores quantized results splits the rescoring across segments.
+    /// Default: [`RescoringStrategy::RescoringAuto`].
+    /// Transitional setting, expected to be deprecated in a future release.
+    pub fn rescoring_strategy<VALUE: core::convert::Into<i32>>(self, value: VALUE) -> Self {
+        let mut new = self;
+        new.rescoring_strategy = Option::Some(Option::Some(value.into()));
+        new
+    }
+
     #[allow(deprecated)]
     fn build_inner(self) -> Result<CreateCollection, std::convert::Infallible> {
         Ok(CreateCollection {
@@ -232,6 +245,7 @@ impl CreateCollectionBuilder {
                 Some(value) => value,
                 None => core::default::Default::default(),
             },
+            rescoring_strategy: self.rescoring_strategy.unwrap_or_default(),
         })
     }
     /// Create an empty builder, with all fields set to `None` or `PhantomData`.
@@ -254,6 +268,7 @@ impl CreateCollectionBuilder {
             metadata: core::default::Default::default(),
             payload: core::default::Default::default(),
             id_tracker: core::default::Default::default(),
+            rescoring_strategy: core::default::Default::default(),
         }
     }
 }
