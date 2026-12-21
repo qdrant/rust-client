@@ -3,14 +3,15 @@ use std::collections::HashMap;
 use crate::qdrant::point_id::PointIdOptions;
 use crate::qdrant::value::Kind;
 use crate::qdrant::{
-    shard_key, with_payload_selector, with_vectors_selector, CollectionClusterInfoRequest,
-    CollectionExistsRequest, CreateSnapshotRequest, DeleteAlias, DeleteCollection,
-    DeleteCollectionBuilder, DeleteFullSnapshotRequest, GetCollectionInfoRequest, IsEmptyCondition,
-    IsNullCondition, ListCollectionAliasesRequest, ListShardKeysRequest, ListSnapshotsRequest,
-    PayloadExcludeSelector, PayloadIncludeSelector, PointId, RepeatedIntegers, RepeatedStrings,
-    ShardKey, ShardKeySelector, SparseIndices, SparseVectorConfig, SparseVectorParams, Struct,
-    Value, VectorParams, VectorParamsDiff, VectorParamsDiffMap, VectorParamsMap, VectorsSelector,
-    WithPayloadSelector, WithVectorsSelector,
+    shard_key, with_payload_selector, with_prefetch_scores_selector, with_vectors_selector,
+    CollectionClusterInfoRequest, CollectionExistsRequest, CreateSnapshotRequest, DeleteAlias,
+    DeleteCollection, DeleteCollectionBuilder, DeleteFullSnapshotRequest, GetCollectionInfoRequest,
+    IsEmptyCondition, IsNullCondition, ListCollectionAliasesRequest, ListShardKeysRequest,
+    ListSnapshotsRequest, PayloadExcludeSelector, PayloadIncludeSelector, PointId,
+    RepeatedIntegers, RepeatedStrings, ShardKey, ShardKeySelector, SparseIndices,
+    SparseVectorConfig, SparseVectorParams, Struct, Value, VectorParams, VectorParamsDiff,
+    VectorParamsDiffMap, VectorParamsMap, VectorsSelector, WithPayloadSelector,
+    WithPrefetchScoresSelector, WithVectorsSelector,
 };
 
 impl From<bool> for WithPayloadSelector {
@@ -49,6 +50,14 @@ impl From<bool> for WithVectorsSelector {
     fn from(flag: bool) -> Self {
         WithVectorsSelector {
             selector_options: Some(with_vectors_selector::SelectorOptions::Enable(flag)),
+        }
+    }
+}
+
+impl From<bool> for WithPrefetchScoresSelector {
+    fn from(flag: bool) -> Self {
+        WithPrefetchScoresSelector {
+            selector_options: Some(with_prefetch_scores_selector::SelectorOptions::Enable(flag)),
         }
     }
 }
@@ -295,6 +304,12 @@ impl From<bool> for with_vectors_selector::SelectorOptions {
     }
 }
 
+impl From<bool> for with_prefetch_scores_selector::SelectorOptions {
+    fn from(value: bool) -> Self {
+        Self::Enable(value)
+    }
+}
+
 impl<S: Into<String>> From<S> for DeleteCollection {
     fn from(value: S) -> Self {
         DeleteCollectionBuilder::new(value).build()
@@ -353,6 +368,7 @@ impl<S: Into<String>> From<S> for CreateSnapshotRequest {
     fn from(value: S) -> Self {
         Self {
             collection_name: value.into(),
+            wait: None,
         }
     }
 }
@@ -369,6 +385,7 @@ impl<S: Into<String>> From<S> for DeleteFullSnapshotRequest {
     fn from(value: S) -> Self {
         Self {
             snapshot_name: value.into(),
+            wait: None,
         }
     }
 }

@@ -28,6 +28,10 @@ pub struct StrictModeConfigBuilder {
     /// percentage of total RAM (cgroup-aware, 1-100).
     /// Delete-style operations are still allowed so memory can be freed.
     pub(crate) max_resident_memory_percent: Option<Option<u32>>,
+    /// Require filter-based reads (e.g. search, scroll, count, facet) to restrict results to tenants.
+    /// Applies only when the collection has a payload index with `is_tenant: true`: the top-level `must`
+    /// of the request filter must then contain a `match` (`value` or `any`) condition on one of the tenant keys.
+    pub(crate) require_tenant_filter: Option<Option<bool>>,
 }
 
 impl StrictModeConfigBuilder {
@@ -164,6 +168,15 @@ impl StrictModeConfigBuilder {
         new
     }
 
+    /// Require filter-based reads (e.g. search, scroll, count, facet) to restrict results to tenants.
+    /// Applies only when the collection has a payload index with `is_tenant: true`: the top-level `must`
+    /// of the request filter must then contain a `match` (`value` or `any`) condition on one of the tenant keys.
+    pub fn require_tenant_filter(self, value: bool) -> Self {
+        let mut new = self;
+        new.require_tenant_filter = Option::Some(Option::Some(value));
+        new
+    }
+
     #[allow(deprecated)]
     fn build_inner(self) -> Result<StrictModeConfig, std::convert::Infallible> {
         Ok(StrictModeConfig {
@@ -192,6 +205,7 @@ impl StrictModeConfigBuilder {
             max_points_count: self.max_points_count.unwrap_or_default(),
             max_payload_index_count: self.max_payload_index_count.unwrap_or_default(),
             max_resident_memory_percent: self.max_resident_memory_percent.unwrap_or_default(),
+            require_tenant_filter: self.require_tenant_filter.unwrap_or_default(),
         })
     }
     /// Create an empty builder, with all fields set to `None` or `PhantomData`.
@@ -218,6 +232,7 @@ impl StrictModeConfigBuilder {
             max_points_count: core::default::Default::default(),
             max_payload_index_count: core::default::Default::default(),
             max_resident_memory_percent: core::default::Default::default(),
+            require_tenant_filter: core::default::Default::default(),
         }
     }
 }

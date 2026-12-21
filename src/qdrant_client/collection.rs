@@ -489,4 +489,110 @@ mod tests {
 
         Ok(())
     }
+
+    #[tokio::test]
+    async fn collection_1_21_config() -> QdrantResult<()> {
+        use crate::qdrant::{
+            CreateFullSnapshotRequestBuilder, CreateSnapshotRequestBuilder,
+            DeleteFullSnapshotRequestBuilder, DeleteSnapshotRequestBuilder, HnswConfigDiffBuilder,
+            IndexingAlgorithm, IndexingEffort, RescoringStrategy, StrictModeConfigBuilder,
+            UpdateCollectionBuilder,
+        };
+
+        let client = Qdrant::from_url("http://localhost:6334")
+            .timeout(30u64)
+            .build()?;
+        let collection_name = "test_collection_1_21_config";
+        let _ = client.delete_collection(collection_name).await;
+
+        client
+            .create_collection(
+                CreateCollectionBuilder::new(collection_name)
+                    .vectors_config(VectorParamsBuilder::new(4, Distance::Cosine))
+                    .hnsw_config(
+                        HnswConfigDiffBuilder::default()
+                            .indexing_algorithm(IndexingAlgorithm::Hnsw)
+                            .indexing_effort(IndexingEffort::High),
+                    )
+                    .strict_mode_config(
+                        StrictModeConfigBuilder::default()
+                            .enabled(true)
+                            .require_tenant_filter(true),
+                    )
+                    .rescoring_strategy(RescoringStrategy::RescoringBySegment),
+            )
+            .await?;
+
+        let config = client
+            .collection_info(collection_name)
+            .await?
+            .result
+            .unwrap()
+            .config
+            .unwrap();
+        let hnsw = config.hnsw_config.unwrap();
+        assert_eq!(hnsw.indexing_algorithm(), IndexingAlgorithm::Hnsw);
+        assert_eq!(hnsw.indexing_effort(), IndexingEffort::High);
+        assert_eq!(
+            config
+                .strict_mode_config
+                .as_ref()
+                .unwrap()
+                .require_tenant_filter,
+            Some(true)
+        );
+        assert_eq!(
+            config.rescoring_strategy(),
+            RescoringStrategy::RescoringBySegment
+        );
+
+        // RescoringAuto is not reported back in collection info
+        client
+            .update_collection(
+                UpdateCollectionBuilder::new(collection_name)
+                    .rescoring_strategy(RescoringStrategy::RescoringAuto),
+            )
+            .await?;
+        let config = client
+            .collection_info(collection_name)
+            .await?
+            .result
+            .unwrap()
+            .config
+            .unwrap();
+        assert_eq!(config.rescoring_strategy, None);
+
+        // Shard history is part of cluster info (only populated in distributed mode)
+        let cluster_info = client.collection_cluster_info(collection_name).await?;
+        eprintln!(
+            "local shard history: {:?}",
+            cluster_info.local_shards.first().map(|s| &s.history)
+        );
+
+        // Snapshots with wait=false: no description in the response
+        let response = client
+            .create_snapshot(CreateSnapshotRequestBuilder::new(collection_name).wait(false))
+            .await?;
+        assert!(response.snapshot_description.is_none());
+        let response = client
+            .create_snapshot(CreateSnapshotRequestBuilder::new(collection_name).wait(true))
+            .await?;
+        let snapshot = response.snapshot_description.unwrap();
+        client
+            .delete_snapshot(
+                DeleteSnapshotRequestBuilder::new(collection_name, snapshot.name).wait(true),
+            )
+            .await?;
+
+        let response = client
+            .create_full_snapshot_with_options(CreateFullSnapshotRequestBuilder::new().wait(true))
+            .await?;
+        let full = response.snapshot_description.unwrap();
+        client
+            .delete_full_snapshot(DeleteFullSnapshotRequestBuilder::new(full.name).wait(false))
+            .await?;
+
+        client.delete_collection(collection_name).await?;
+        Ok(())
+    }
 }
