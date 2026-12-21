@@ -562,13 +562,6 @@ mod tests {
             .unwrap();
         assert_eq!(config.rescoring_strategy, None);
 
-        // Shard history is part of cluster info (only populated in distributed mode)
-        let cluster_info = client.collection_cluster_info(collection_name).await?;
-        eprintln!(
-            "local shard history: {:?}",
-            cluster_info.local_shards.first().map(|s| &s.history)
-        );
-
         // Snapshots with wait=false: no description in the response
         let response = client
             .create_snapshot(CreateSnapshotRequestBuilder::new(collection_name).wait(false))

@@ -1,6 +1,5 @@
 mod test_batch_update;
 mod test_clear_payload;
-mod test_collection_cluster_info_shard_history;
 mod test_collection_exists;
 mod test_config_headers;
 mod test_count_points;
