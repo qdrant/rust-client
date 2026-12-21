@@ -1,16 +1,17 @@
 use std::collections::HashMap;
 
 use qdrant_client::qdrant::{
-    AbortShardTransferBuilder, AcornSearchParamsBuilder, BinaryQuantizationBuilder,
+    AbortShardTransferBuilder, AcornSearchParamsBuilder, BatchErrorMode, BinaryQuantizationBuilder,
     ClearPayloadPointsBuilder, ContextInputBuilder, ContextInputPairBuilder, CountPointsBuilder,
-    CreateAliasBuilder, CreateFieldIndexCollectionBuilder, CreateShardKeyRequestBuilder,
-    CreateVectorNameRequestBuilder, DeleteCollectionBuilder, DeleteFieldIndexCollectionBuilder,
-    DeletePayloadPointsBuilder, DeletePointVectorsBuilder, DeletePointsBuilder,
-    DeleteShardKeyRequestBuilder, DeleteSnapshotRequestBuilder, DeleteVectorNameRequestBuilder,
-    DenseVectorCreationConfigBuilder, DiscoverBatchPointsBuilder, DiscoverInputBuilder,
-    DiscoverPointsBuilder, Distance, FacetCountsBuilder, FieldType, GetPointsBuilder,
-    IntegerIndexParamsBuilder, KeywordIndexParamsBuilder, LookupLocationBuilder, Memory,
-    MoveShardBuilder, MultiVectorComparator, MultiVectorConfigBuilder, OrderByBuilder,
+    CreateAliasBuilder, CreateFieldIndexCollectionBuilder, CreateFullSnapshotRequestBuilder,
+    CreateShardKeyRequestBuilder, CreateSnapshotRequestBuilder, CreateVectorNameRequestBuilder,
+    DbsfBuilder, DeleteCollectionBuilder, DeleteFieldIndexCollectionBuilder,
+    DeleteFullSnapshotRequestBuilder, DeletePayloadPointsBuilder, DeletePointVectorsBuilder,
+    DeletePointsBuilder, DeleteShardKeyRequestBuilder, DeleteSnapshotRequestBuilder,
+    DeleteVectorNameRequestBuilder, DenseVectorCreationConfigBuilder, DiscoverBatchPointsBuilder,
+    DiscoverInputBuilder, DiscoverPointsBuilder, Distance, FacetCountsBuilder, FieldType,
+    GetPointsBuilder, IntegerIndexParamsBuilder, KeywordIndexParamsBuilder, LookupLocationBuilder,
+    Memory, MoveShardBuilder, MultiVectorComparator, MultiVectorConfigBuilder, OrderByBuilder,
     ProductQuantizationBuilder, QueryBatchPointsBuilder, QueryPointGroupsBuilder,
     QueryPointsBuilder, RecommendBatchPointsBuilder, RecommendPointGroupsBuilder,
     RecommendPointsBuilder, RenameAliasBuilder, ReplicaBuilder, ReplicatePointsBuilder,
@@ -119,6 +120,26 @@ fn builder_coverage() {
         .build();
     RrfBuilder::new().build();
     RrfBuilder::with_k(100).build();
+    DbsfBuilder::new().build();
+    DbsfBuilder::with_weights(vec![1.0, 2.0]).build();
+
+    // Snapshot request builders (as of 1.21.0)
+    CreateSnapshotRequestBuilder::new("my_collection")
+        .wait(false)
+        .build();
+    CreateFullSnapshotRequestBuilder::new().wait(false).build();
+    DeleteFullSnapshotRequestBuilder::new("snapshot")
+        .wait(false)
+        .build();
+    DeleteSnapshotRequestBuilder::new("my_collection", "snapshot")
+        .wait(false)
+        .build();
+    QueryBatchPointsBuilder::new("my_collection", [])
+        .on_error(BatchErrorMode::FailQuery)
+        .build();
+    QueryPointsBuilder::new("my_collection")
+        .with_prefetch_scores(true)
+        .build();
 
     // Memory placement (as of 1.19.0)
     VectorParamsBuilder::new(1, Distance::Cosine)

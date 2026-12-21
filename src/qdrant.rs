@@ -7,6 +7,7 @@
 /// with the proto support for the language.
 ///
 /// The JSON representation for `Struct` is a JSON object.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Struct {
     /// Unordered map of dynamically typed values.
@@ -19,6 +20,7 @@ pub struct Struct {
 /// variants, absence of any variant indicates an error.
 ///
 /// The JSON representation for `Value` is a JSON value.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Value {
     /// The kind of value.
@@ -28,6 +30,7 @@ pub struct Value {
 /// Nested message and enum types in `Value`.
 pub mod value {
     /// The kind of value.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Kind {
         /// Represents a null value.
@@ -56,6 +59,7 @@ pub mod value {
 /// `ListValue` is a wrapper around a repeated field of values.
 ///
 /// The JSON representation for `ListValue` is a JSON array.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListValue {
     /// Repeated field of dynamically typed values.
@@ -66,6 +70,7 @@ pub struct ListValue {
 /// `Value` type union.
 ///
 /// The JSON representation for `NullValue` is JSON `null`.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum NullValue {
@@ -90,6 +95,7 @@ impl NullValue {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PointId {
     #[prost(oneof = "point_id::PointIdOptions", tags = "1, 2")]
@@ -97,6 +103,7 @@ pub struct PointId {
 }
 /// Nested message and enum types in `PointId`.
 pub mod point_id {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum PointIdOptions {
         /// Numerical ID of the point
@@ -107,6 +114,7 @@ pub mod point_id {
         Uuid(::prost::alloc::string::String),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct GeoPoint {
     #[prost(double, tag = "1")]
@@ -114,6 +122,7 @@ pub struct GeoPoint {
     #[prost(double, tag = "2")]
     pub lat: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Filter {
     /// At least one of those conditions should match
@@ -129,6 +138,7 @@ pub struct Filter {
     #[prost(message, optional, tag = "4")]
     pub min_should: ::core::option::Option<MinShould>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MinShould {
     #[prost(message, repeated, tag = "1")]
@@ -136,6 +146,7 @@ pub struct MinShould {
     #[prost(uint64, tag = "2")]
     pub min_count: u64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Condition {
     #[prost(oneof = "condition::ConditionOneOf", tags = "1, 2, 3, 4, 5, 6, 7, 8")]
@@ -143,6 +154,7 @@ pub struct Condition {
 }
 /// Nested message and enum types in `Condition`.
 pub mod condition {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum ConditionOneOf {
         #[prost(message, tag = "1")]
@@ -163,26 +175,31 @@ pub mod condition {
         Slice(super::SliceCondition),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IsEmptyCondition {
     #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IsNullCondition {
     #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct HasIdCondition {
     #[prost(message, repeated, tag = "1")]
     pub has_id: ::prost::alloc::vec::Vec<PointId>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HasVectorCondition {
     #[prost(string, tag = "1")]
     pub has_vector: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SliceCondition {
     /// Total number of disjoint deterministic slices the id space is split into, must be >= 1
@@ -192,6 +209,7 @@ pub struct SliceCondition {
     #[prost(uint32, tag = "2")]
     pub index: u32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct NestedCondition {
     /// Path to nested object
@@ -201,6 +219,7 @@ pub struct NestedCondition {
     #[prost(message, optional, tag = "2")]
     pub filter: ::core::option::Option<Filter>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct FieldCondition {
     #[prost(string, tag = "1")]
@@ -233,6 +252,7 @@ pub struct FieldCondition {
     #[prost(bool, optional, tag = "10")]
     pub is_null: ::core::option::Option<bool>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Match {
     #[prost(
@@ -243,6 +263,7 @@ pub struct Match {
 }
 /// Nested message and enum types in `Match`.
 pub mod r#match {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum MatchValue {
         /// Match string keyword
@@ -283,16 +304,19 @@ pub mod r#match {
         Substring(::prost::alloc::string::String),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RepeatedStrings {
     #[prost(string, repeated, tag = "1")]
     pub strings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RepeatedIntegers {
     #[prost(int64, repeated, tag = "1")]
     pub integers: ::prost::alloc::vec::Vec<i64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Range {
     #[prost(double, optional, tag = "1")]
@@ -304,6 +328,7 @@ pub struct Range {
     #[prost(double, optional, tag = "4")]
     pub lte: ::core::option::Option<f64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DatetimeRange {
     #[prost(message, optional, tag = "1")]
@@ -315,6 +340,7 @@ pub struct DatetimeRange {
     #[prost(message, optional, tag = "4")]
     pub lte: ::core::option::Option<::prost_types::Timestamp>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct GeoBoundingBox {
     /// north-west corner
@@ -324,6 +350,7 @@ pub struct GeoBoundingBox {
     #[prost(message, optional, tag = "2")]
     pub bottom_right: ::core::option::Option<GeoPoint>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct GeoRadius {
     /// Center of the circle
@@ -333,6 +360,7 @@ pub struct GeoRadius {
     #[prost(float, tag = "2")]
     pub radius: f32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GeoLineString {
     /// Ordered sequence of GeoPoints representing the line
@@ -342,6 +370,7 @@ pub struct GeoLineString {
 /// For a valid GeoPolygon, both the exterior and interior GeoLineStrings must
 /// consist of a minimum of 4 points.
 /// Additionally, the first and last points of each GeoLineString must be the same.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GeoPolygon {
     /// The exterior line bounds the surface
@@ -351,6 +380,7 @@ pub struct GeoPolygon {
     #[prost(message, repeated, tag = "2")]
     pub interiors: ::prost::alloc::vec::Vec<GeoLineString>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ValuesCount {
     #[prost(uint64, optional, tag = "1")]
@@ -362,6 +392,7 @@ pub struct ValuesCount {
     #[prost(uint64, optional, tag = "4")]
     pub lte: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct VectorParams {
     /// Size of the vectors
@@ -396,6 +427,7 @@ pub struct VectorParams {
     #[prost(enumeration = "Memory", optional, tag = "8")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct VectorParamsDiff {
     /// Update params for HNSW index.
@@ -417,11 +449,13 @@ pub struct VectorParamsDiff {
     #[prost(enumeration = "Memory", optional, tag = "4")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorParamsMap {
     #[prost(map = "string, message", tag = "1")]
     pub map: ::std::collections::HashMap<::prost::alloc::string::String, VectorParams>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorParamsDiffMap {
     #[prost(map = "string, message", tag = "1")]
@@ -430,6 +464,7 @@ pub struct VectorParamsDiffMap {
         VectorParamsDiff,
     >,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorsConfig {
     #[prost(oneof = "vectors_config::Config", tags = "1, 2")]
@@ -437,6 +472,7 @@ pub struct VectorsConfig {
 }
 /// Nested message and enum types in `VectorsConfig`.
 pub mod vectors_config {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Config {
         #[prost(message, tag = "1")]
@@ -445,6 +481,7 @@ pub mod vectors_config {
         ParamsMap(super::VectorParamsMap),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorsConfigDiff {
     #[prost(oneof = "vectors_config_diff::Config", tags = "1, 2")]
@@ -452,6 +489,7 @@ pub struct VectorsConfigDiff {
 }
 /// Nested message and enum types in `VectorsConfigDiff`.
 pub mod vectors_config_diff {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Config {
         #[prost(message, tag = "1")]
@@ -460,6 +498,7 @@ pub mod vectors_config_diff {
         ParamsMap(super::VectorParamsDiffMap),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SparseVectorParams {
     /// Configuration of sparse index
@@ -469,6 +508,7 @@ pub struct SparseVectorParams {
     #[prost(enumeration = "Modifier", optional, tag = "2")]
     pub modifier: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SparseVectorConfig {
     #[prost(map = "string, message", tag = "1")]
@@ -477,28 +517,33 @@ pub struct SparseVectorConfig {
         SparseVectorParams,
     >,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MultiVectorConfig {
     /// Comparator for multi-vector search
     #[prost(enumeration = "MultiVectorComparator", tag = "1")]
     pub comparator: i32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetCollectionInfoRequest {
     /// Name of the collection
     #[prost(string, tag = "1")]
     pub collection_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CollectionExistsRequest {
     #[prost(string, tag = "1")]
     pub collection_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CollectionExists {
     #[prost(bool, tag = "1")]
     pub exists: bool,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct CollectionExistsResponse {
     #[prost(message, optional, tag = "1")]
@@ -507,14 +552,17 @@ pub struct CollectionExistsResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListCollectionsRequest {}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CollectionDescription {
     /// Name of the collection
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetCollectionInfoResponse {
     #[prost(message, optional, tag = "1")]
@@ -523,6 +571,7 @@ pub struct GetCollectionInfoResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListCollectionsResponse {
     #[prost(message, repeated, tag = "1")]
@@ -531,6 +580,7 @@ pub struct ListCollectionsResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MaxOptimizationThreads {
     #[prost(oneof = "max_optimization_threads::Variant", tags = "1, 2")]
@@ -538,6 +588,7 @@ pub struct MaxOptimizationThreads {
 }
 /// Nested message and enum types in `MaxOptimizationThreads`.
 pub mod max_optimization_threads {
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -571,6 +622,7 @@ pub mod max_optimization_threads {
             }
         }
     }
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Variant {
         #[prost(uint64, tag = "1")]
@@ -579,6 +631,7 @@ pub mod max_optimization_threads {
         Setting(i32),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct OptimizerStatus {
     #[prost(bool, tag = "1")]
@@ -586,11 +639,13 @@ pub struct OptimizerStatus {
     #[prost(string, tag = "2")]
     pub error: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CollectionWarning {
     #[prost(string, tag = "1")]
     pub message: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HnswConfigDiff {
     /// Number of edges per node in the index graph.
@@ -602,6 +657,8 @@ pub struct HnswConfigDiff {
     pub m: ::core::option::Option<u64>,
     /// Number of neighbours to consider during the index building.
     /// Larger the value - more accurate the search, more time required to build the index.
+    /// If unset, derived from `indexing_effort`: 64 for `Low`, 100 for `Medium`, 200 for `High`,
+    /// 400 for `XHigh`.
     #[prost(uint64, optional, tag = "2")]
     pub ef_construct: ::core::option::Option<u64>,
     /// Minimal size threshold (in KiloBytes) below which full-scan is preferred over HNSW search.
@@ -638,7 +695,15 @@ pub struct HnswConfigDiff {
     /// Overrides the deprecated `on_disk` flag if both are set.
     #[prost(enumeration = "Memory", optional, tag = "8")]
     pub memory: ::core::option::Option<i32>,
+    /// Algorithm that builds the graph. Default: `Auto`.
+    #[prost(enumeration = "IndexingAlgorithm", optional, tag = "9")]
+    pub indexing_algorithm: ::core::option::Option<i32>,
+    /// How much work the graph build may spend on quality. Sets the parameters of graphs built
+    /// by PiPNN, and the default `ef_construct` of graphs built by HNSW. Default: `Medium`.
+    #[prost(enumeration = "IndexingEffort", optional, tag = "10")]
+    pub indexing_effort: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SparseIndexConfig {
     /// Prefer a full scan search upto (excluding) this number of vectors.
@@ -658,6 +723,7 @@ pub struct SparseIndexConfig {
     #[prost(enumeration = "Memory", optional, tag = "4")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WalConfigDiff {
     /// Size of a single WAL block file
@@ -670,6 +736,7 @@ pub struct WalConfigDiff {
     #[prost(uint64, optional, tag = "3")]
     pub wal_retain_closed: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct OptimizersConfigDiff {
     /// The minimal fraction of deleted vectors in a segment, required to perform
@@ -747,6 +814,7 @@ pub struct OptimizersConfigDiff {
     #[prost(bool, optional, tag = "10")]
     pub prevent_unoptimized: ::core::option::Option<bool>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct ScalarQuantization {
     /// Type of quantization
@@ -765,6 +833,7 @@ pub struct ScalarQuantization {
     #[prost(enumeration = "Memory", optional, tag = "4")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ProductQuantization {
     /// Compression ratio
@@ -780,6 +849,7 @@ pub struct ProductQuantization {
     #[prost(enumeration = "Memory", optional, tag = "3")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BinaryQuantizationQueryEncoding {
     #[prost(oneof = "binary_quantization_query_encoding::Variant", tags = "4")]
@@ -787,6 +857,7 @@ pub struct BinaryQuantizationQueryEncoding {
 }
 /// Nested message and enum types in `BinaryQuantizationQueryEncoding`.
 pub mod binary_quantization_query_encoding {
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -829,12 +900,14 @@ pub mod binary_quantization_query_encoding {
             }
         }
     }
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Variant {
         #[prost(enumeration = "Setting", tag = "4")]
         Setting(i32),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BinaryQuantization {
     /// Deprecated: use `memory` instead.
@@ -855,6 +928,7 @@ pub struct BinaryQuantization {
     #[prost(enumeration = "Memory", optional, tag = "4")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TurboQuantization {
     /// Deprecated: use `memory` instead.
@@ -868,6 +942,7 @@ pub struct TurboQuantization {
     #[prost(enumeration = "Memory", optional, tag = "3")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct QuantizationConfig {
     #[prost(oneof = "quantization_config::Quantization", tags = "1, 2, 3, 4")]
@@ -875,6 +950,7 @@ pub struct QuantizationConfig {
 }
 /// Nested message and enum types in `QuantizationConfig`.
 pub mod quantization_config {
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, ::prost::Oneof)]
     pub enum Quantization {
         #[prost(message, tag = "1")]
@@ -887,8 +963,10 @@ pub mod quantization_config {
         Turboquant(super::TurboQuantization),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Disabled {}
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct QuantizationConfigDiff {
     #[prost(oneof = "quantization_config_diff::Quantization", tags = "1, 2, 3, 4, 5")]
@@ -896,6 +974,7 @@ pub struct QuantizationConfigDiff {
 }
 /// Nested message and enum types in `QuantizationConfigDiff`.
 pub mod quantization_config_diff {
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, ::prost::Oneof)]
     pub enum Quantization {
         #[prost(message, tag = "1")]
@@ -910,6 +989,7 @@ pub mod quantization_config_diff {
         Turboquant(super::TurboQuantization),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct StrictModeConfig {
     /// Whether strict mode is enabled for a collection or not.
@@ -978,7 +1058,13 @@ pub struct StrictModeConfig {
     #[deprecated]
     #[prost(uint32, optional, tag = "21")]
     pub max_resident_memory_percent: ::core::option::Option<u32>,
+    /// Require filter-based reads (e.g. search, scroll, count, facet) to restrict results to tenants.
+    /// Applies only when the collection has a payload index with `is_tenant: true`: the top-level `must`
+    /// of the request filter must then contain a `match` (`value` or `any`) condition on one of the tenant keys.
+    #[prost(bool, optional, tag = "23")]
+    pub require_tenant_filter: ::core::option::Option<bool>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct StrictModeSparseConfig {
     #[prost(map = "string, message", tag = "1")]
@@ -987,12 +1073,14 @@ pub struct StrictModeSparseConfig {
         StrictModeSparse,
     >,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StrictModeSparse {
     /// Max length of sparse vector
     #[prost(uint64, optional, tag = "10")]
     pub max_length: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct StrictModeMultivectorConfig {
     #[prost(map = "string, message", tag = "1")]
@@ -1001,6 +1089,7 @@ pub struct StrictModeMultivectorConfig {
         StrictModeMultivector,
     >,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StrictModeMultivector {
     /// Max number of vectors in a multivector
@@ -1008,6 +1097,7 @@ pub struct StrictModeMultivector {
     pub max_vectors: ::core::option::Option<u64>,
 }
 /// Params of the payload storage
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PayloadStorageParams {
     /// Memory placement of the payload storage.
@@ -1016,6 +1106,7 @@ pub struct PayloadStorageParams {
     #[prost(enumeration = "Memory", optional, tag = "1")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IdTrackerParams {
     /// Memory placement of the point id mapping in indexed segments:
@@ -1024,6 +1115,7 @@ pub struct IdTrackerParams {
     #[prost(enumeration = "Memory", optional, tag = "1")]
     pub memory: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateCollection {
     /// Name of the collection
@@ -1038,8 +1130,8 @@ pub struct CreateCollection {
     /// Configuration of the optimizers
     #[prost(message, optional, tag = "6")]
     pub optimizers_config: ::core::option::Option<OptimizersConfigDiff>,
-    /// Number of shards in the collection, default is 1 for standalone, otherwise
-    /// equal to the number of nodes. Minimum is 1
+    /// Number of shards in the collection. If not specified, selected
+    /// automatically. Minimum is 1
     #[prost(uint32, optional, tag = "7")]
     pub shard_number: ::core::option::Option<u32>,
     /// Deprecated: use `payload.memory` instead.
@@ -1081,7 +1173,11 @@ pub struct CreateCollection {
     /// Configuration of the point id tracker
     #[prost(message, optional, tag = "20")]
     pub id_tracker: ::core::option::Option<IdTrackerParams>,
+    /// How a search that rescores quantized results splits the rescoring across segments, default = RescoringAuto
+    #[prost(enumeration = "RescoringStrategy", optional, tag = "21")]
+    pub rescoring_strategy: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateCollection {
     /// Name of the collection
@@ -1118,7 +1214,12 @@ pub struct UpdateCollection {
     /// already stored metadata
     #[prost(map = "string, message", tag = "10")]
     pub metadata: ::std::collections::HashMap<::prost::alloc::string::String, Value>,
+    /// How a search that rescores quantized results splits the rescoring across segments.
+    /// RescoringAuto returns to the strategy recommended by this version.
+    #[prost(enumeration = "RescoringStrategy", optional, tag = "11")]
+    pub rescoring_strategy: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteCollection {
     /// Name of the collection
@@ -1129,6 +1230,7 @@ pub struct DeleteCollection {
     #[prost(uint64, optional, tag = "2")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct CollectionOperationResponse {
     /// if operation made changes
@@ -1138,6 +1240,7 @@ pub struct CollectionOperationResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CollectionParams {
     /// Number of shards in collection
@@ -1176,6 +1279,7 @@ pub struct CollectionParams {
     #[prost(message, optional, tag = "13")]
     pub id_tracker: ::core::option::Option<IdTrackerParams>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CollectionParamsDiff {
     /// Number of replicas of each shard that network tries to maintain
@@ -1202,6 +1306,7 @@ pub struct CollectionParamsDiff {
     #[prost(message, optional, tag = "7")]
     pub id_tracker: ::core::option::Option<IdTrackerParams>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CollectionConfig {
     /// Collection parameters
@@ -1225,7 +1330,12 @@ pub struct CollectionConfig {
     /// Arbitrary JSON metadata for the collection
     #[prost(map = "string, message", tag = "7")]
     pub metadata: ::std::collections::HashMap<::prost::alloc::string::String, Value>,
+    /// How a search that rescores quantized results splits the rescoring across segments.
+    /// Not set if RescoringAuto.
+    #[prost(enumeration = "RescoringStrategy", optional, tag = "8")]
+    pub rescoring_strategy: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct KeywordIndexParams {
     /// If true - used for tenant optimization.
@@ -1256,8 +1366,10 @@ pub struct KeywordIndexParams {
 }
 /// Prefix matching options for the keyword index. Has no options yet:
 /// presence of this message enables prefix matching.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct KeywordPrefixParams {}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IntegerIndexParams {
     /// If true - support direct lookups. Default is true.
@@ -1291,6 +1403,7 @@ pub struct IntegerIndexParams {
     #[prost(string, optional, tag = "7")]
     pub nested: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FloatIndexParams {
     /// Deprecated: use `memory` instead.
@@ -1317,6 +1430,7 @@ pub struct FloatIndexParams {
     #[prost(string, optional, tag = "5")]
     pub nested: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GeoIndexParams {
     /// Deprecated: use `memory` instead.
@@ -1339,6 +1453,7 @@ pub struct GeoIndexParams {
     #[prost(string, optional, tag = "4")]
     pub nested: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StopwordsSet {
     /// List of languages to use stopwords from
@@ -1348,6 +1463,7 @@ pub struct StopwordsSet {
     #[prost(string, repeated, tag = "2")]
     pub custom: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TextIndexParams {
     /// Tokenizer type
@@ -1402,12 +1518,14 @@ pub struct TextIndexParams {
     #[prost(string, optional, tag = "13")]
     pub nested: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TextScoringParams {
     /// How documents are ranked
     #[prost(enumeration = "TextScoringType", tag = "1")]
     pub r#type: i32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StemmingAlgorithm {
     #[prost(oneof = "stemming_algorithm::StemmingParams", tags = "1, 2")]
@@ -1415,6 +1533,7 @@ pub struct StemmingAlgorithm {
 }
 /// Nested message and enum types in `StemmingAlgorithm`.
 pub mod stemming_algorithm {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum StemmingParams {
         /// Parameters for snowball stemming
@@ -1425,6 +1544,7 @@ pub mod stemming_algorithm {
         Disabled(super::DisabledStemmer),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SnowballParams {
     /// Which language the algorithm should stem.
@@ -1432,8 +1552,10 @@ pub struct SnowballParams {
     pub language: ::prost::alloc::string::String,
 }
 /// Marker selecting the "no stemming" algorithm.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DisabledStemmer {}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BoolIndexParams {
     /// Deprecated: use `memory` instead.
@@ -1456,6 +1578,7 @@ pub struct BoolIndexParams {
     #[prost(string, optional, tag = "4")]
     pub nested: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DatetimeIndexParams {
     /// Deprecated: use `memory` instead.
@@ -1482,6 +1605,7 @@ pub struct DatetimeIndexParams {
     #[prost(string, optional, tag = "5")]
     pub nested: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UuidIndexParams {
     /// If true - used for tenant optimization.
@@ -1507,6 +1631,7 @@ pub struct UuidIndexParams {
     #[prost(string, optional, tag = "5")]
     pub nested: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PayloadIndexParams {
     #[prost(
@@ -1517,6 +1642,7 @@ pub struct PayloadIndexParams {
 }
 /// Nested message and enum types in `PayloadIndexParams`.
 pub mod payload_index_params {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum IndexParams {
         /// Parameters for keyword index
@@ -1545,6 +1671,7 @@ pub mod payload_index_params {
         UuidIndexParams(super::UuidIndexParams),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PayloadSchemaInfo {
     /// Field data type
@@ -1557,6 +1684,7 @@ pub struct PayloadSchemaInfo {
     #[prost(uint64, optional, tag = "3")]
     pub points: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateQueueInfo {
     /// Number of elements in the queue
@@ -1566,6 +1694,7 @@ pub struct UpdateQueueInfo {
     #[prost(uint64, optional, tag = "2")]
     pub deferred_points: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CollectionInfo {
     /// operating condition of the collection
@@ -1602,6 +1731,7 @@ pub struct CollectionInfo {
     #[prost(message, optional, tag = "13")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ChangeAliases {
     /// List of actions
@@ -1612,6 +1742,7 @@ pub struct ChangeAliases {
     #[prost(uint64, optional, tag = "2")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AliasOperations {
     #[prost(oneof = "alias_operations::Action", tags = "1, 2, 3")]
@@ -1619,6 +1750,7 @@ pub struct AliasOperations {
 }
 /// Nested message and enum types in `AliasOperations`.
 pub mod alias_operations {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Action {
         #[prost(message, tag = "1")]
@@ -1629,6 +1761,7 @@ pub mod alias_operations {
         DeleteAlias(super::DeleteAlias),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateAlias {
     /// Name of the collection
@@ -1638,6 +1771,7 @@ pub struct CreateAlias {
     #[prost(string, tag = "2")]
     pub alias_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RenameAlias {
     /// Name of the alias to rename
@@ -1647,20 +1781,24 @@ pub struct RenameAlias {
     #[prost(string, tag = "2")]
     pub new_alias_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteAlias {
     /// Name of the alias
     #[prost(string, tag = "1")]
     pub alias_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListAliasesRequest {}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListCollectionAliasesRequest {
     /// Name of the collection
     #[prost(string, tag = "1")]
     pub collection_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AliasDescription {
     /// Name of the alias
@@ -1670,6 +1808,7 @@ pub struct AliasDescription {
     #[prost(string, tag = "2")]
     pub collection_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListAliasesResponse {
     #[prost(message, repeated, tag = "1")]
@@ -1678,12 +1817,14 @@ pub struct ListAliasesResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CollectionClusterInfoRequest {
     /// Name of the collection
     #[prost(string, tag = "1")]
     pub collection_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShardKey {
     #[prost(oneof = "shard_key::Key", tags = "1, 2")]
@@ -1691,6 +1832,7 @@ pub struct ShardKey {
 }
 /// Nested message and enum types in `ShardKey`.
 pub mod shard_key {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Key {
         /// String key
@@ -1701,6 +1843,7 @@ pub mod shard_key {
         Number(u64),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LocalShardInfo {
     /// Local shard id
@@ -1716,6 +1859,7 @@ pub struct LocalShardInfo {
     #[prost(message, optional, tag = "4")]
     pub shard_key: ::core::option::Option<ShardKey>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoteShardInfo {
     /// Local shard id
@@ -1731,6 +1875,7 @@ pub struct RemoteShardInfo {
     #[prost(message, optional, tag = "4")]
     pub shard_key: ::core::option::Option<ShardKey>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShardTransferInfo {
     /// Local shard id
@@ -1747,6 +1892,7 @@ pub struct ShardTransferInfo {
     #[prost(bool, tag = "4")]
     pub sync: bool,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReshardingInfo {
     #[prost(uint32, tag = "1")]
@@ -1758,6 +1904,7 @@ pub struct ReshardingInfo {
     #[prost(enumeration = "ReshardingDirection", tag = "4")]
     pub direction: i32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CollectionClusterInfoResponse {
     /// ID of this peer
@@ -1782,6 +1929,7 @@ pub struct CollectionClusterInfoResponse {
     #[prost(double, tag = "7")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MoveShard {
     /// Local shard id
@@ -1796,6 +1944,7 @@ pub struct MoveShard {
     #[prost(enumeration = "ShardTransferMethod", optional, tag = "4")]
     pub method: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReplicateShard {
     /// Local shard id
@@ -1810,6 +1959,7 @@ pub struct ReplicateShard {
     #[prost(enumeration = "ShardTransferMethod", optional, tag = "4")]
     pub method: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AbortShardTransfer {
     /// Local shard id
@@ -1822,6 +1972,7 @@ pub struct AbortShardTransfer {
     #[prost(uint64, tag = "3")]
     pub to_peer_id: u64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RestartTransfer {
     /// Local shard id
@@ -1836,6 +1987,7 @@ pub struct RestartTransfer {
     #[prost(enumeration = "ShardTransferMethod", tag = "4")]
     pub method: i32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReplicatePoints {
     /// Source shard key
@@ -1848,6 +2000,7 @@ pub struct ReplicatePoints {
     #[prost(message, optional, tag = "3")]
     pub filter: ::core::option::Option<Filter>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Replica {
     #[prost(uint32, tag = "1")]
@@ -1855,6 +2008,7 @@ pub struct Replica {
     #[prost(uint64, tag = "2")]
     pub peer_id: u64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateShardKey {
     /// User-defined shard key
@@ -1873,12 +2027,14 @@ pub struct CreateShardKey {
     #[prost(enumeration = "ReplicaState", optional, tag = "5")]
     pub initial_state: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteShardKey {
     /// Shard key to delete
     #[prost(message, optional, tag = "1")]
     pub shard_key: ::core::option::Option<ShardKey>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateCollectionClusterSetupRequest {
     /// Name of the collection
@@ -1898,6 +2054,7 @@ pub struct UpdateCollectionClusterSetupRequest {
 }
 /// Nested message and enum types in `UpdateCollectionClusterSetupRequest`.
 pub mod update_collection_cluster_setup_request {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Operation {
         #[prost(message, tag = "2")]
@@ -1918,6 +2075,7 @@ pub mod update_collection_cluster_setup_request {
         ReplicatePoints(super::ReplicatePoints),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct UpdateCollectionClusterSetupResponse {
     #[prost(bool, tag = "1")]
@@ -1926,6 +2084,7 @@ pub struct UpdateCollectionClusterSetupResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateShardKeyRequest {
     /// Name of the collection
@@ -1939,6 +2098,7 @@ pub struct CreateShardKeyRequest {
     #[prost(uint64, optional, tag = "3")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteShardKeyRequest {
     /// Name of the collection
@@ -1952,12 +2112,14 @@ pub struct DeleteShardKeyRequest {
     #[prost(uint64, optional, tag = "3")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListShardKeysRequest {
     /// Name of the collection
     #[prost(string, tag = "1")]
     pub collection_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct CreateShardKeyResponse {
     #[prost(bool, tag = "1")]
@@ -1966,6 +2128,7 @@ pub struct CreateShardKeyResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct DeleteShardKeyResponse {
     #[prost(bool, tag = "1")]
@@ -1974,11 +2137,13 @@ pub struct DeleteShardKeyResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShardKeyDescription {
     #[prost(message, optional, tag = "1")]
     pub key: ::core::option::Option<ShardKey>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListShardKeysResponse {
     #[prost(message, repeated, tag = "1")]
@@ -1987,6 +2152,7 @@ pub struct ListShardKeysResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Datatype {
@@ -2031,6 +2197,7 @@ impl Datatype {
 /// Memory placement of a component's data.
 /// Data is always persisted on disk regardless of this setting;
 /// it only controls how the data is held in RAM.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Memory {
@@ -2066,6 +2233,76 @@ impl Memory {
         }
     }
 }
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexingAlgorithm {
+    Unknown = 0,
+    /// Pick per segment: PiPNN for the main graph of large segments with vectors it supports,
+    /// HNSW otherwise.
+    Auto = 1,
+    /// Insert the points one by one into the graph. `ef_construct` controls the quality.
+    Hnsw = 2,
+}
+impl IndexingAlgorithm {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "IndexingAlgorithmUnknown",
+            Self::Auto => "IndexingAlgorithmAuto",
+            Self::Hnsw => "IndexingAlgorithmHnsw",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "IndexingAlgorithmUnknown" => Some(Self::Unknown),
+            "IndexingAlgorithmAuto" => Some(Self::Auto),
+            "IndexingAlgorithmHnsw" => Some(Self::Hnsw),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexingEffort {
+    Unknown = 0,
+    Low = 1,
+    Medium = 2,
+    High = 3,
+    XHigh = 4,
+}
+impl IndexingEffort {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unknown => "IndexingEffortUnknown",
+            Self::Low => "IndexingEffortLow",
+            Self::Medium => "IndexingEffortMedium",
+            Self::High => "IndexingEffortHigh",
+            Self::XHigh => "IndexingEffortXHigh",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "IndexingEffortUnknown" => Some(Self::Unknown),
+            "IndexingEffortLow" => Some(Self::Low),
+            "IndexingEffortMedium" => Some(Self::Medium),
+            "IndexingEffortHigh" => Some(Self::High),
+            "IndexingEffortXHigh" => Some(Self::XHigh),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Modifier {
@@ -2093,6 +2330,7 @@ impl Modifier {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum MultiVectorComparator {
@@ -2116,6 +2354,7 @@ impl MultiVectorComparator {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Distance {
@@ -2151,6 +2390,7 @@ impl Distance {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum CollectionStatus {
@@ -2190,6 +2430,7 @@ impl CollectionStatus {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum PayloadSchemaType {
@@ -2237,6 +2478,7 @@ impl PayloadSchemaType {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum QuantizationType {
@@ -2263,6 +2505,7 @@ impl QuantizationType {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum CompressionRatio {
@@ -2298,6 +2541,7 @@ impl CompressionRatio {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum BinaryQuantizationEncoding {
@@ -2327,6 +2571,7 @@ impl BinaryQuantizationEncoding {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum TurboQuantBitSize {
@@ -2363,6 +2608,7 @@ impl TurboQuantBitSize {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ShardingMethod {
@@ -2391,6 +2637,45 @@ impl ShardingMethod {
         }
     }
 }
+/// How a search that rescores quantized results splits the rescoring across segments.
+/// Transitional setting, expected to be deprecated in a future release.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RescoringStrategy {
+    /// Not chosen by the user: the strategy recommended by this Qdrant version, RescoringByShard.
+    /// Default for new collections; not reported in collection info.
+    RescoringAuto = 0,
+    /// Each segment rescores `oversampling` times its own result count.
+    /// Collections created before this setting existed use it.
+    RescoringBySegment = 1,
+    /// `oversampling` applies to the shard: each segment rescores its share of
+    /// `oversampling * limit`.
+    RescoringByShard = 2,
+}
+impl RescoringStrategy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::RescoringAuto => "RescoringAuto",
+            Self::RescoringBySegment => "RescoringBySegment",
+            Self::RescoringByShard => "RescoringByShard",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RescoringAuto" => Some(Self::RescoringAuto),
+            "RescoringBySegment" => Some(Self::RescoringBySegment),
+            "RescoringByShard" => Some(Self::RescoringByShard),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum TokenizerType {
@@ -2429,6 +2714,7 @@ impl TokenizerType {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum TextScoringType {
@@ -2452,6 +2738,7 @@ impl TextScoringType {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ReplicaState {
@@ -2525,6 +2812,7 @@ impl ReplicaState {
     }
 }
 /// Resharding direction, scale up or down in number of shards
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ReshardingDirection {
@@ -2553,6 +2841,7 @@ impl ReshardingDirection {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ShardTransferMethod {
@@ -2597,6 +2886,7 @@ pub mod collections_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -3033,6 +3323,7 @@ pub mod collections_server {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     /// Generated trait containing gRPC methods that should be implemented for use with CollectionsServer.
@@ -3906,12 +4197,14 @@ pub mod collections_server {
         const NAME: &'static str = SERVICE_NAME;
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WriteOrdering {
     /// Write ordering guarantees
     #[prost(enumeration = "WriteOrderingType", tag = "1")]
     pub r#type: i32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReadConsistency {
     #[prost(oneof = "read_consistency::Value", tags = "1, 2")]
@@ -3919,6 +4212,7 @@ pub struct ReadConsistency {
 }
 /// Nested message and enum types in `ReadConsistency`.
 pub mod read_consistency {
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Value {
         /// Common read consistency configurations
@@ -3930,11 +4224,16 @@ pub mod read_consistency {
         Factor(u64),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SparseIndices {
     #[prost(uint32, repeated, tag = "1")]
     pub data: ::prost::alloc::vec::Vec<u32>,
 }
+/// Text document to be embedded into a vector by the specified model.
+/// The `qdrant/bm25` model is computed by Qdrant itself and works everywhere.
+/// Other models require Qdrant Cloud Inference.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Document {
     /// Text of the document
@@ -3947,6 +4246,9 @@ pub struct Document {
     #[prost(map = "string, message", tag = "4")]
     pub options: ::std::collections::HashMap<::prost::alloc::string::String, Value>,
 }
+/// Image to be embedded into a vector by the specified model.
+/// Requires Qdrant Cloud Inference.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Image {
     /// Image data, either base64 encoded or URL
@@ -3959,6 +4261,9 @@ pub struct Image {
     #[prost(map = "string, message", tag = "3")]
     pub options: ::std::collections::HashMap<::prost::alloc::string::String, Value>,
 }
+/// Custom object to be embedded into a vector by the specified model.
+/// Requires Qdrant Cloud Inference.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InferenceObject {
     /// Object to infer
@@ -3971,11 +4276,12 @@ pub struct InferenceObject {
     #[prost(map = "string, message", tag = "3")]
     pub options: ::std::collections::HashMap<::prost::alloc::string::String, Value>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Vector {
     /// Vector data (flatten for multi vectors), deprecated
     #[deprecated]
-    #[prost(float, repeated, packed = "false", tag = "1")]
+    #[prost(float, repeated, tag = "1")]
     /**
 
 Deprecated since 1.16.0, use [`vector`](crate::qdrant::Vector::vector) field instead.*/
@@ -3999,6 +4305,7 @@ Deprecated since 1.16.0, use [`vector`](crate::qdrant::Vector::vector) field ins
 }
 /// Nested message and enum types in `Vector`.
 pub mod vector {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Vector {
         /// Dense vector
@@ -4018,11 +4325,12 @@ pub mod vector {
         Object(super::InferenceObject),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorOutput {
     /// Vector data (flatten for multi vectors), deprecated
     #[deprecated]
-    #[prost(float, repeated, packed = "false", tag = "1")]
+    #[prost(float, repeated, tag = "1")]
     /**
 
 Deprecated since 1.16.0, use [`into_vector`](crate::qdrant::VectorOutput::into_vector) method instead.*/
@@ -4046,6 +4354,7 @@ Deprecated since 1.16.0, use [`into_vector`](crate::qdrant::VectorOutput::into_v
 }
 /// Nested message and enum types in `VectorOutput`.
 pub mod vector_output {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Vector {
         /// Dense vector
@@ -4059,11 +4368,13 @@ pub mod vector_output {
         MultiDense(super::MultiDenseVector),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DenseVector {
     #[prost(float, repeated, tag = "1")]
     pub data: ::prost::alloc::vec::Vec<f32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SparseVector {
     #[prost(float, repeated, tag = "1")]
@@ -4071,6 +4382,7 @@ pub struct SparseVector {
     #[prost(uint32, repeated, tag = "2")]
     pub indices: ::prost::alloc::vec::Vec<u32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MultiDenseVector {
     #[prost(message, repeated, tag = "1")]
@@ -4078,6 +4390,7 @@ pub struct MultiDenseVector {
 }
 /// Vector type to be used in queries.
 /// Ids will be substituted with their corresponding vectors from the collection.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorInput {
     #[prost(oneof = "vector_input::Variant", tags = "1, 2, 3, 4, 5, 6, 7")]
@@ -4085,6 +4398,7 @@ pub struct VectorInput {
 }
 /// Nested message and enum types in `VectorInput`.
 pub mod vector_input {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Variant {
         #[prost(message, tag = "1")]
@@ -4103,6 +4417,7 @@ pub mod vector_input {
         Object(super::InferenceObject),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ShardKeySelector {
     /// List of shard keys which should be used in the request
@@ -4111,6 +4426,7 @@ pub struct ShardKeySelector {
     #[prost(message, optional, tag = "2")]
     pub fallback: ::core::option::Option<ShardKey>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpsertPoints {
     /// name of the collection
@@ -4138,6 +4454,7 @@ pub struct UpsertPoints {
     #[prost(enumeration = "UpdateMode", optional, tag = "8")]
     pub update_mode: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DeletePoints {
     /// name of the collection
@@ -4159,6 +4476,7 @@ pub struct DeletePoints {
     #[prost(uint64, optional, tag = "6")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetPoints {
     /// name of the collection
@@ -4183,6 +4501,7 @@ pub struct GetPoints {
     #[prost(uint64, optional, tag = "8")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdatePointVectors {
     /// name of the collection
@@ -4207,6 +4526,7 @@ pub struct UpdatePointVectors {
     #[prost(uint64, optional, tag = "7")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PointVectors {
     /// ID to update vectors for
@@ -4216,6 +4536,7 @@ pub struct PointVectors {
     #[prost(message, optional, tag = "2")]
     pub vectors: ::core::option::Option<Vectors>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DeletePointVectors {
     /// name of the collection
@@ -4240,6 +4561,7 @@ pub struct DeletePointVectors {
     #[prost(uint64, optional, tag = "7")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SetPayloadPoints {
     /// name of the collection
@@ -4267,6 +4589,7 @@ pub struct SetPayloadPoints {
     #[prost(uint64, optional, tag = "9")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DeletePayloadPoints {
     /// name of the collection
@@ -4291,6 +4614,7 @@ pub struct DeletePayloadPoints {
     #[prost(uint64, optional, tag = "8")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ClearPayloadPoints {
     /// name of the collection
@@ -4312,6 +4636,7 @@ pub struct ClearPayloadPoints {
     #[prost(uint64, optional, tag = "6")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateFieldIndexCollection {
     /// name of the collection
@@ -4336,6 +4661,7 @@ pub struct CreateFieldIndexCollection {
     #[prost(uint64, optional, tag = "7")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteFieldIndexCollection {
     /// name of the collection
@@ -4357,6 +4683,7 @@ pub struct DeleteFieldIndexCollection {
 /// Dense vector creation parameters.
 /// Only includes immutable properties that define the vector space.
 /// Storage type, index, and quantization are configured separately.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DenseVectorCreationConfig {
     /// Size/dimensionality of the vectors
@@ -4374,6 +4701,7 @@ pub struct DenseVectorCreationConfig {
 }
 /// Sparse vector creation parameters.
 /// Only includes immutable properties that define the vector space.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SparseVectorCreationConfig {
     /// If set - apply modifier to the vector values (e.g., IDF)
@@ -4383,6 +4711,7 @@ pub struct SparseVectorCreationConfig {
     #[prost(enumeration = "Datatype", optional, tag = "2")]
     pub datatype: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateVectorNameRequest {
     /// Name of the collection
@@ -4407,6 +4736,7 @@ pub struct CreateVectorNameRequest {
 /// Nested message and enum types in `CreateVectorNameRequest`.
 pub mod create_vector_name_request {
     /// Configuration for the new vector - either dense or sparse
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum VectorConfig {
         /// Dense vector parameters
@@ -4417,6 +4747,7 @@ pub mod create_vector_name_request {
         SparseConfig(super::SparseVectorCreationConfig),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteVectorNameRequest {
     /// Name of the collection
@@ -4435,18 +4766,21 @@ pub struct DeleteVectorNameRequest {
     #[prost(message, optional, tag = "5")]
     pub ordering: ::core::option::Option<WriteOrdering>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PayloadIncludeSelector {
     /// List of payload keys to include into result
     #[prost(string, repeated, tag = "1")]
     pub fields: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PayloadExcludeSelector {
     /// List of payload keys to exclude from the result
     #[prost(string, repeated, tag = "1")]
     pub fields: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WithPayloadSelector {
     #[prost(oneof = "with_payload_selector::SelectorOptions", tags = "1, 2, 3")]
@@ -4454,6 +4788,7 @@ pub struct WithPayloadSelector {
 }
 /// Nested message and enum types in `WithPayloadSelector`.
 pub mod with_payload_selector {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum SelectorOptions {
         /// If `true` - return all payload, if `false` - none
@@ -4465,11 +4800,13 @@ pub mod with_payload_selector {
         Exclude(super::PayloadExcludeSelector),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct NamedVectors {
     #[prost(map = "string, message", tag = "1")]
     pub vectors: ::std::collections::HashMap<::prost::alloc::string::String, Vector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct NamedVectorsOutput {
     #[prost(map = "string, message", tag = "1")]
@@ -4478,6 +4815,7 @@ pub struct NamedVectorsOutput {
         VectorOutput,
     >,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Vectors {
     #[prost(oneof = "vectors::VectorsOptions", tags = "1, 2")]
@@ -4485,6 +4823,7 @@ pub struct Vectors {
 }
 /// Nested message and enum types in `Vectors`.
 pub mod vectors {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum VectorsOptions {
         #[prost(message, tag = "1")]
@@ -4493,6 +4832,7 @@ pub mod vectors {
         Vectors(super::NamedVectors),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorsOutput {
     #[prost(oneof = "vectors_output::VectorsOptions", tags = "1, 2")]
@@ -4500,6 +4840,7 @@ pub struct VectorsOutput {
 }
 /// Nested message and enum types in `VectorsOutput`.
 pub mod vectors_output {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum VectorsOptions {
         #[prost(message, tag = "1")]
@@ -4508,12 +4849,14 @@ pub mod vectors_output {
         Vectors(super::NamedVectorsOutput),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VectorsSelector {
     /// List of vectors to include into result
     #[prost(string, repeated, tag = "1")]
     pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WithVectorsSelector {
     #[prost(oneof = "with_vectors_selector::SelectorOptions", tags = "1, 2")]
@@ -4521,6 +4864,7 @@ pub struct WithVectorsSelector {
 }
 /// Nested message and enum types in `WithVectorsSelector`.
 pub mod with_vectors_selector {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum SelectorOptions {
         /// If `true` - return all vectors, if `false` - none
@@ -4531,6 +4875,25 @@ pub mod with_vectors_selector {
         Include(super::VectorsSelector),
     }
 }
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WithPrefetchScoresSelector {
+    #[prost(oneof = "with_prefetch_scores_selector::SelectorOptions", tags = "1")]
+    pub selector_options: ::core::option::Option<
+        with_prefetch_scores_selector::SelectorOptions,
+    >,
+}
+/// Nested message and enum types in `WithPrefetchScoresSelector`.
+pub mod with_prefetch_scores_selector {
+    #[allow(clippy::all)]
+    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum SelectorOptions {
+        /// If `true` - return the score of each point in every prefetch, if `false` - none
+        #[prost(bool, tag = "1")]
+        Enable(bool),
+    }
+}
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct QuantizationSearchParams {
     /// If set to true, search will ignore quantized vector data
@@ -4551,6 +4914,7 @@ pub struct QuantizationSearchParams {
     #[prost(double, optional, tag = "3")]
     pub oversampling: ::core::option::Option<f64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct AcornSearchParams {
     /// If true, then ACORN may be used for the HNSW search based on filters
@@ -4572,6 +4936,7 @@ pub struct AcornSearchParams {
 }
 /// Population over which IDF statistics are computed for scoring - the IDF corpus.
 /// Only applicable to sparse vectors with the IDF modifier enabled, and to BM25 over a text index.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IdfParams {
     /// Filter defining the corpus: IDF statistics are computed over the points matching this filter.
@@ -4579,6 +4944,7 @@ pub struct IdfParams {
     #[prost(message, optional, tag = "1")]
     pub corpus: ::core::option::Option<Filter>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchParams {
     /// Params relevant to HNSW index. Size of the beam in a beam-search.
@@ -4603,7 +4969,14 @@ pub struct SearchParams {
     /// If unset, statistics are collection-wide (global).
     #[prost(message, optional, tag = "6")]
     pub idf: ::core::option::Option<IdfParams>,
+    /// Only applicable to sparse vectors.
+    /// Keep only the provided number of dimensions from the query. Dimensions are selected by
+    /// largest absolute weight. This parameter enables approximate sparse search (Qdrant's
+    /// default is exact): use with caution. Cannot be used together with `exact`.
+    #[prost(uint64, optional, tag = "7")]
+    pub max_sparse_dims: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchPoints {
     /// name of the collection
@@ -4648,6 +5021,7 @@ pub struct SearchPoints {
     #[prost(message, optional, tag = "15")]
     pub sparse_indices: ::core::option::Option<SparseIndices>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchBatchPoints {
     /// Name of the collection
@@ -4662,6 +5036,7 @@ pub struct SearchBatchPoints {
     #[prost(uint64, optional, tag = "4")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WithLookup {
     /// Name of the collection to use for points lookup
@@ -4674,6 +5049,7 @@ pub struct WithLookup {
     #[prost(message, optional, tag = "3")]
     pub with_vectors: ::core::option::Option<WithVectorsSelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchPointGroups {
     /// Name of the collection
@@ -4726,6 +5102,7 @@ pub struct SearchPointGroups {
     #[prost(message, optional, tag = "16")]
     pub sparse_indices: ::core::option::Option<SparseIndices>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct StartFrom {
     #[prost(oneof = "start_from::Value", tags = "1, 2, 3, 4")]
@@ -4733,6 +5110,7 @@ pub struct StartFrom {
 }
 /// Nested message and enum types in `StartFrom`.
 pub mod start_from {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Value {
         #[prost(double, tag = "1")]
@@ -4745,6 +5123,7 @@ pub mod start_from {
         Datetime(::prost::alloc::string::String),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OrderBy {
     /// Payload key to order by
@@ -4757,6 +5136,7 @@ pub struct OrderBy {
     #[prost(message, optional, tag = "3")]
     pub start_from: ::core::option::Option<StartFrom>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ScrollPoints {
     #[prost(string, tag = "1")]
@@ -4789,6 +5169,7 @@ pub struct ScrollPoints {
     #[prost(uint64, optional, tag = "11")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LookupLocation {
     #[prost(string, tag = "1")]
@@ -4800,6 +5181,7 @@ pub struct LookupLocation {
     #[prost(message, optional, tag = "3")]
     pub shard_key_selector: ::core::option::Option<ShardKeySelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecommendPoints {
     /// name of the collection
@@ -4857,6 +5239,7 @@ pub struct RecommendPoints {
     #[prost(message, optional, tag = "20")]
     pub shard_key_selector: ::core::option::Option<ShardKeySelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecommendBatchPoints {
     /// Name of the collection
@@ -4871,6 +5254,7 @@ pub struct RecommendBatchPoints {
     #[prost(uint64, optional, tag = "4")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecommendPointGroups {
     /// Name of the collection
@@ -4936,6 +5320,7 @@ pub struct RecommendPointGroups {
     #[prost(message, optional, tag = "21")]
     pub shard_key_selector: ::core::option::Option<ShardKeySelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TargetVector {
     #[prost(oneof = "target_vector::Target", tags = "1")]
@@ -4943,12 +5328,14 @@ pub struct TargetVector {
 }
 /// Nested message and enum types in `TargetVector`.
 pub mod target_vector {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Target {
         #[prost(message, tag = "1")]
         Single(super::VectorExample),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorExample {
     #[prost(oneof = "vector_example::Example", tags = "1, 2")]
@@ -4956,6 +5343,7 @@ pub struct VectorExample {
 }
 /// Nested message and enum types in `VectorExample`.
 pub mod vector_example {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Example {
         #[prost(message, tag = "1")]
@@ -4964,6 +5352,7 @@ pub mod vector_example {
         Vector(super::Vector),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ContextExamplePair {
     #[prost(message, optional, tag = "1")]
@@ -4971,6 +5360,7 @@ pub struct ContextExamplePair {
     #[prost(message, optional, tag = "2")]
     pub negative: ::core::option::Option<VectorExample>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DiscoverPoints {
     /// name of the collection
@@ -5016,6 +5406,7 @@ pub struct DiscoverPoints {
     #[prost(message, optional, tag = "14")]
     pub shard_key_selector: ::core::option::Option<ShardKeySelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DiscoverBatchPoints {
     /// Name of the collection
@@ -5030,6 +5421,7 @@ pub struct DiscoverBatchPoints {
     #[prost(uint64, optional, tag = "4")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CountPoints {
     /// Name of the collection
@@ -5051,6 +5443,7 @@ pub struct CountPoints {
     #[prost(uint64, optional, tag = "6")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecommendInput {
     /// Look for vectors closest to the vectors from these points
@@ -5063,6 +5456,7 @@ pub struct RecommendInput {
     #[prost(enumeration = "RecommendStrategy", optional, tag = "3")]
     pub strategy: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ContextInputPair {
     /// A positive vector
@@ -5072,6 +5466,7 @@ pub struct ContextInputPair {
     #[prost(message, optional, tag = "2")]
     pub negative: ::core::option::Option<VectorInput>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DiscoverInput {
     /// Use this as the primary search objective
@@ -5081,12 +5476,14 @@ pub struct DiscoverInput {
     #[prost(message, optional, tag = "2")]
     pub context: ::core::option::Option<ContextInput>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ContextInput {
     /// Search space will be constrained by these pairs of vectors
     #[prost(message, repeated, tag = "1")]
     pub pairs: ::prost::alloc::vec::Vec<ContextInputPair>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RelevanceFeedbackInput {
     /// The original query vector
@@ -5099,6 +5496,7 @@ pub struct RelevanceFeedbackInput {
     #[prost(message, optional, tag = "3")]
     pub strategy: ::core::option::Option<FeedbackStrategy>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct FeedbackItem {
     /// The id or vector from the original model
@@ -5108,6 +5506,7 @@ pub struct FeedbackItem {
     #[prost(float, tag = "2")]
     pub score: f32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct FeedbackStrategy {
     #[prost(oneof = "feedback_strategy::Variant", tags = "1")]
@@ -5115,6 +5514,7 @@ pub struct FeedbackStrategy {
 }
 /// Nested message and enum types in `FeedbackStrategy`.
 pub mod feedback_strategy {
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, ::prost::Oneof)]
     pub enum Variant {
         /// a * score + sim(confidence^b * c * delta)
@@ -5122,6 +5522,7 @@ pub mod feedback_strategy {
         Naive(super::NaiveFeedbackStrategy),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct NaiveFeedbackStrategy {
     #[prost(float, tag = "1")]
@@ -5131,6 +5532,7 @@ pub struct NaiveFeedbackStrategy {
     #[prost(float, tag = "3")]
     pub c: f32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Formula {
     #[prost(message, optional, tag = "1")]
@@ -5138,6 +5540,7 @@ pub struct Formula {
     #[prost(map = "string, message", tag = "2")]
     pub defaults: ::std::collections::HashMap<::prost::alloc::string::String, Value>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Expression {
     #[prost(
@@ -5148,6 +5551,7 @@ pub struct Expression {
 }
 /// Nested message and enum types in `Expression`.
 pub mod expression {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Variant {
         #[prost(float, tag = "1")]
@@ -5217,33 +5621,41 @@ pub mod expression {
         Min(super::MinExpression),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GeoDistance {
+    /// The origin geo point to measure from
     #[prost(message, optional, tag = "1")]
     pub origin: ::core::option::Option<GeoPoint>,
+    /// Payload field with the destination geo point. If the field holds several geo points, the distance to the nearest one is used
     #[prost(string, tag = "2")]
     pub to: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MultExpression {
     #[prost(message, repeated, tag = "1")]
     pub mult: ::prost::alloc::vec::Vec<Expression>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SumExpression {
     #[prost(message, repeated, tag = "1")]
     pub sum: ::prost::alloc::vec::Vec<Expression>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MaxExpression {
     #[prost(message, repeated, tag = "1")]
     pub max: ::prost::alloc::vec::Vec<Expression>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MinExpression {
     #[prost(message, repeated, tag = "1")]
     pub min: ::prost::alloc::vec::Vec<Expression>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DivExpression {
     #[prost(message, optional, boxed, tag = "1")]
@@ -5253,6 +5665,7 @@ pub struct DivExpression {
     #[prost(float, optional, tag = "3")]
     pub by_zero_default: ::core::option::Option<f32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PowExpression {
     #[prost(message, optional, boxed, tag = "1")]
@@ -5260,6 +5673,7 @@ pub struct PowExpression {
     #[prost(message, optional, boxed, tag = "2")]
     pub exponent: ::core::option::Option<::prost::alloc::boxed::Box<Expression>>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DecayParamsExpression {
     /// The variable to decay
@@ -5278,6 +5692,7 @@ pub struct DecayParamsExpression {
     #[prost(float, optional, tag = "4")]
     pub midpoint: ::core::option::Option<f32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct NearestInputWithMmr {
     /// The vector to search for nearest neighbors.
@@ -5289,6 +5704,7 @@ pub struct NearestInputWithMmr {
     pub mmr: ::core::option::Option<Mmr>,
 }
 /// Maximal Marginal Relevance (MMR) algorithm for re-ranking the points.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Mmr {
     /// Tunable parameter for the MMR algorithm.
@@ -5308,6 +5724,7 @@ pub struct Mmr {
     pub candidates_limit: ::core::option::Option<u32>,
 }
 /// Parameterized reciprocal rank fusion
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Rrf {
     /// K parameter for reciprocal rank fusion
@@ -5320,13 +5737,30 @@ pub struct Rrf {
     #[prost(float, repeated, tag = "2")]
     pub weights: ::prost::alloc::vec::Vec<f32>,
 }
+/// Parameterized distribution-based score fusion
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Dbsf {
+    /// Weights for each prefetch source.
+    /// Normalized scores of each prefetch are multiplied by its weight before being summed.
+    /// Higher weight gives more influence on the final ranking.
+    /// If not specified, all prefetches are weighted equally.
+    /// The number of weights should match the number of prefetches. Weights must be non-negative.
+    #[prost(float, repeated, tag = "1")]
+    pub weights: ::prost::alloc::vec::Vec<f32>,
+}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Query {
-    #[prost(oneof = "query::Variant", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12")]
+    #[prost(
+        oneof = "query::Variant",
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13"
+    )]
     pub variant: ::core::option::Option<query::Variant>,
 }
 /// Nested message and enum types in `Query`.
 pub mod query {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Variant {
         /// Find the nearest neighbors to this vector.
@@ -5365,11 +5799,15 @@ pub mod query {
         /// Rank by BM25 over the text index of the payload field named by `using`.
         #[prost(message, tag = "12")]
         Text(super::TextQuery),
+        /// Parameterized distribution-based score fusion
+        #[prost(message, tag = "13")]
+        Dbsf(super::Dbsf),
     }
 }
 /// Rank by BM25 over the text index of the payload field named by `using`,
 /// which must have `scoring` set. A point scores when it holds any of the
 /// query's terms: required or excluded terms belong in the request's filter.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TextQuery {
     /// Text to search for, tokenized by the field's text index.
@@ -5386,6 +5824,7 @@ pub mod text_query {
     /// Parameters of the scorer, keyed by its name. They must match the
     /// `scoring` type of the field's text index. If absent, the scorer runs
     /// with its defaults.
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, ::prost::Oneof)]
     pub enum Scoring {
         /// BM25 parameters, for a field scored with BM25.
@@ -5393,6 +5832,7 @@ pub mod text_query {
         Bm25(super::Bm25Params),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Bm25Params {
     /// Term frequency saturation. Default is 1.2.
@@ -5402,6 +5842,7 @@ pub struct Bm25Params {
     #[prost(float, optional, tag = "2")]
     pub b: ::core::option::Option<f32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PrefetchQuery {
     /// Sub-requests to perform first.
@@ -5434,6 +5875,7 @@ pub struct PrefetchQuery {
     #[prost(message, optional, tag = "8")]
     pub lookup_from: ::core::option::Option<LookupLocation>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryPoints {
     /// Name of the collection
@@ -5486,7 +5928,11 @@ pub struct QueryPoints {
     /// If set, overrides global timeout setting for this request. Unit is seconds.
     #[prost(uint64, optional, tag = "15")]
     pub timeout: ::core::option::Option<u64>,
+    /// Options for returning the score of each point in every prefetch of the request. Default is false.
+    #[prost(message, optional, tag = "16")]
+    pub with_prefetch_scores: ::core::option::Option<WithPrefetchScoresSelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryBatchPoints {
     #[prost(string, tag = "1")]
@@ -5499,7 +5945,11 @@ pub struct QueryBatchPoints {
     /// If set, overrides global timeout setting for this request. Unit is seconds.
     #[prost(uint64, optional, tag = "4")]
     pub timeout: ::core::option::Option<u64>,
+    /// What to do if one of the queries in the batch fails. Default: `FailBatch`
+    #[prost(enumeration = "BatchErrorMode", optional, tag = "5")]
+    pub on_error: ::core::option::Option<i32>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryPointGroups {
     /// Name of the collection
@@ -5560,6 +6010,7 @@ pub struct QueryPointGroups {
     #[prost(message, optional, tag = "17")]
     pub shard_key_selector: ::core::option::Option<ShardKeySelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct FacetCounts {
     /// Name of the collection
@@ -5587,6 +6038,7 @@ pub struct FacetCounts {
     #[prost(message, optional, tag = "8")]
     pub shard_key_selector: ::core::option::Option<ShardKeySelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FacetValue {
     #[prost(oneof = "facet_value::Variant", tags = "1, 2, 3")]
@@ -5594,6 +6046,7 @@ pub struct FacetValue {
 }
 /// Nested message and enum types in `FacetValue`.
 pub mod facet_value {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Variant {
         /// String value from the facet
@@ -5607,6 +6060,7 @@ pub mod facet_value {
         BoolValue(bool),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FacetHit {
     /// Value from the facet
@@ -5616,6 +6070,7 @@ pub struct FacetHit {
     #[prost(uint64, tag = "2")]
     pub count: u64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchMatrixPoints {
     /// Name of the collection
@@ -5643,12 +6098,14 @@ pub struct SearchMatrixPoints {
     #[prost(message, optional, tag = "8")]
     pub shard_key_selector: ::core::option::Option<ShardKeySelector>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchMatrixPairs {
     /// List of pairs of points with scores
     #[prost(message, repeated, tag = "1")]
     pub pairs: ::prost::alloc::vec::Vec<SearchMatrixPair>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchMatrixPair {
     /// first id of the pair
@@ -5661,6 +6118,7 @@ pub struct SearchMatrixPair {
     #[prost(float, tag = "3")]
     pub score: f32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchMatrixOffsets {
     /// Row indices of the matrix
@@ -5676,6 +6134,7 @@ pub struct SearchMatrixOffsets {
     #[prost(message, repeated, tag = "4")]
     pub ids: ::prost::alloc::vec::Vec<PointId>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PointsUpdateOperation {
     #[prost(
@@ -5686,6 +6145,7 @@ pub struct PointsUpdateOperation {
 }
 /// Nested message and enum types in `PointsUpdateOperation`.
 pub mod points_update_operation {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct PointStructList {
         #[prost(message, repeated, tag = "1")]
@@ -5701,6 +6161,7 @@ pub mod points_update_operation {
         #[prost(enumeration = "super::UpdateMode", optional, tag = "4")]
         pub update_mode: ::core::option::Option<i32>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct SetPayload {
         #[prost(map = "string, message", tag = "1")]
@@ -5718,6 +6179,7 @@ pub mod points_update_operation {
         #[prost(string, optional, tag = "4")]
         pub key: ::core::option::Option<::prost::alloc::string::String>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct OverwritePayload {
         #[prost(map = "string, message", tag = "1")]
@@ -5735,6 +6197,7 @@ pub mod points_update_operation {
         #[prost(string, optional, tag = "4")]
         pub key: ::core::option::Option<::prost::alloc::string::String>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct DeletePayload {
         #[prost(string, repeated, tag = "1")]
@@ -5746,6 +6209,7 @@ pub mod points_update_operation {
         #[prost(message, optional, tag = "3")]
         pub shard_key_selector: ::core::option::Option<super::ShardKeySelector>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct UpdateVectors {
         /// List of points and vectors to update
@@ -5758,6 +6222,7 @@ pub mod points_update_operation {
         #[prost(message, optional, tag = "3")]
         pub update_filter: ::core::option::Option<super::Filter>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct DeleteVectors {
         /// Affected points
@@ -5770,6 +6235,7 @@ pub mod points_update_operation {
         #[prost(message, optional, tag = "3")]
         pub shard_key_selector: ::core::option::Option<super::ShardKeySelector>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct DeletePoints {
         /// Affected points
@@ -5779,6 +6245,7 @@ pub mod points_update_operation {
         #[prost(message, optional, tag = "2")]
         pub shard_key_selector: ::core::option::Option<super::ShardKeySelector>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct ClearPayload {
         /// Affected points
@@ -5788,6 +6255,7 @@ pub mod points_update_operation {
         #[prost(message, optional, tag = "2")]
         pub shard_key_selector: ::core::option::Option<super::ShardKeySelector>,
     }
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Operation {
         #[prost(message, tag = "1")]
@@ -5814,6 +6282,7 @@ pub mod points_update_operation {
         ClearPayload(ClearPayload),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateBatchPoints {
     /// name of the collection
@@ -5831,6 +6300,7 @@ pub struct UpdateBatchPoints {
     #[prost(uint64, optional, tag = "5")]
     pub timeout: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PointsOperationResponse {
     #[prost(message, optional, tag = "1")]
@@ -5841,6 +6311,7 @@ pub struct PointsOperationResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateResult {
     /// Number of operation
@@ -5850,6 +6321,7 @@ pub struct UpdateResult {
     #[prost(enumeration = "UpdateStatus", tag = "2")]
     pub status: i32,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct OrderValue {
     #[prost(oneof = "order_value::Variant", tags = "1, 2")]
@@ -5857,6 +6329,7 @@ pub struct OrderValue {
 }
 /// Nested message and enum types in `OrderValue`.
 pub mod order_value {
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, ::prost::Oneof)]
     pub enum Variant {
         #[prost(int64, tag = "1")]
@@ -5865,6 +6338,7 @@ pub mod order_value {
         Float(f64),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ScoredPoint {
     /// Point id
@@ -5888,7 +6362,40 @@ pub struct ScoredPoint {
     /// Order by value
     #[prost(message, optional, tag = "8")]
     pub order_value: ::core::option::Option<OrderValue>,
+    /// Results of the point in each prefetch of the request, set if `with_prefetch_scores` is enabled.
+    /// Element `i` belongs to the prefetch `i` of the request.
+    #[prost(message, repeated, tag = "9")]
+    pub prefetch: ::prost::alloc::vec::Vec<PrefetchResult>,
 }
+/// Result of a point in a single prefetch of a query.
+/// If `kind` is unset, the point did not come out of this prefetch.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PrefetchResult {
+    /// Results of the inner prefetches of this prefetch, in the same order as `PrefetchQuery.prefetch`.
+    #[prost(message, repeated, tag = "2")]
+    pub prefetch: ::prost::alloc::vec::Vec<PrefetchResult>,
+    #[prost(oneof = "prefetch_result::Kind", tags = "1, 3")]
+    pub kind: ::core::option::Option<prefetch_result::Kind>,
+}
+/// Nested message and enum types in `PrefetchResult`.
+pub mod prefetch_result {
+    #[allow(clippy::all)]
+    #[derive(Clone, Copy, PartialEq, ::prost::Oneof)]
+    pub enum Kind {
+        /// The point came out of this prefetch with this score, before it was rescored by the parent query.
+        #[prost(float, tag = "1")]
+        Score(f32),
+        /// The point came out of this prefetch, which does not produce a score (order by, sample, no query).
+        #[prost(message, tag = "3")]
+        Unscored(super::PrefetchResultUnscored),
+    }
+}
+/// Marks a point that came out of a prefetch without a score.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PrefetchResultUnscored {}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GroupId {
     #[prost(oneof = "group_id::Kind", tags = "1, 2, 3")]
@@ -5896,6 +6403,7 @@ pub struct GroupId {
 }
 /// Nested message and enum types in `GroupId`.
 pub mod group_id {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Kind {
         /// Represents an unsigned integer value.
@@ -5909,6 +6417,7 @@ pub mod group_id {
         StringValue(::prost::alloc::string::String),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PointGroup {
     /// Group id
@@ -5921,12 +6430,14 @@ pub struct PointGroup {
     #[prost(message, optional, tag = "3")]
     pub lookup: ::core::option::Option<RetrievedPoint>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GroupsResult {
     /// Groups
     #[prost(message, repeated, tag = "1")]
     pub groups: ::prost::alloc::vec::Vec<PointGroup>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchResponse {
     #[prost(message, repeated, tag = "1")]
@@ -5937,6 +6448,7 @@ pub struct SearchResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryResponse {
     #[prost(message, repeated, tag = "1")]
@@ -5947,6 +6459,7 @@ pub struct QueryResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryBatchResponse {
     #[prost(message, repeated, tag = "1")]
@@ -5957,6 +6470,7 @@ pub struct QueryBatchResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryGroupsResponse {
     #[prost(message, optional, tag = "1")]
@@ -5967,11 +6481,31 @@ pub struct QueryGroupsResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BatchResult {
     #[prost(message, repeated, tag = "1")]
     pub result: ::prost::alloc::vec::Vec<ScoredPoint>,
+    /// Error of this query, if it failed.
+    /// Only set in `QueryBatch` responses requested with `on_error: FailQuery`.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<QueryBatchError>,
 }
+/// Error of a single query in a batch
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct QueryBatchError {
+    /// Category of the error
+    #[prost(enumeration = "QueryBatchErrorCode", tag = "1")]
+    pub code: i32,
+    /// Human-readable description of the error
+    #[prost(string, tag = "2")]
+    pub message: ::prost::alloc::string::String,
+    /// ID of the point which was not found, if `code` is `PointNotFound`
+    #[prost(message, optional, tag = "3")]
+    pub point_id: ::core::option::Option<PointId>,
+}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchBatchResponse {
     #[prost(message, repeated, tag = "1")]
@@ -5982,6 +6516,7 @@ pub struct SearchBatchResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchGroupsResponse {
     #[prost(message, optional, tag = "1")]
@@ -5992,6 +6527,7 @@ pub struct SearchGroupsResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CountResponse {
     #[prost(message, optional, tag = "1")]
@@ -6002,6 +6538,7 @@ pub struct CountResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ScrollResponse {
     /// Use this offset for the next query
@@ -6015,11 +6552,13 @@ pub struct ScrollResponse {
     #[prost(message, optional, tag = "4")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CountResult {
     #[prost(uint64, tag = "1")]
     pub count: u64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RetrievedPoint {
     #[prost(message, optional, tag = "1")]
@@ -6035,6 +6574,7 @@ pub struct RetrievedPoint {
     #[prost(message, optional, tag = "6")]
     pub order_value: ::core::option::Option<OrderValue>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetResponse {
     #[prost(message, repeated, tag = "1")]
@@ -6045,6 +6585,7 @@ pub struct GetResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecommendResponse {
     #[prost(message, repeated, tag = "1")]
@@ -6055,6 +6596,7 @@ pub struct RecommendResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecommendBatchResponse {
     #[prost(message, repeated, tag = "1")]
@@ -6065,6 +6607,7 @@ pub struct RecommendBatchResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DiscoverResponse {
     #[prost(message, repeated, tag = "1")]
@@ -6075,6 +6618,7 @@ pub struct DiscoverResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DiscoverBatchResponse {
     #[prost(message, repeated, tag = "1")]
@@ -6085,6 +6629,7 @@ pub struct DiscoverBatchResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecommendGroupsResponse {
     #[prost(message, optional, tag = "1")]
@@ -6095,6 +6640,7 @@ pub struct RecommendGroupsResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateBatchResponse {
     #[prost(message, repeated, tag = "1")]
@@ -6105,6 +6651,7 @@ pub struct UpdateBatchResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct FacetResponse {
     #[prost(message, repeated, tag = "1")]
@@ -6115,6 +6662,7 @@ pub struct FacetResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchMatrixPairsResponse {
     #[prost(message, optional, tag = "1")]
@@ -6125,6 +6673,7 @@ pub struct SearchMatrixPairsResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SearchMatrixOffsetsResponse {
     #[prost(message, optional, tag = "1")]
@@ -6135,6 +6684,7 @@ pub struct SearchMatrixOffsetsResponse {
     #[prost(message, optional, tag = "3")]
     pub usage: ::core::option::Option<Usage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PointsSelector {
     #[prost(oneof = "points_selector::PointsSelectorOneOf", tags = "1, 2")]
@@ -6144,6 +6694,7 @@ pub struct PointsSelector {
 }
 /// Nested message and enum types in `PointsSelector`.
 pub mod points_selector {
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum PointsSelectorOneOf {
         #[prost(message, tag = "1")]
@@ -6152,11 +6703,13 @@ pub mod points_selector {
         Filter(super::Filter),
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PointsIdsList {
     #[prost(message, repeated, tag = "1")]
     pub ids: ::prost::alloc::vec::Vec<PointId>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PointStruct {
     #[prost(message, optional, tag = "1")]
@@ -6169,6 +6722,7 @@ pub struct PointStruct {
 /// ---
 ///
 /// ## ----------- Measurements collector ----------
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Usage {
     #[prost(message, optional, tag = "1")]
@@ -6176,33 +6730,45 @@ pub struct Usage {
     #[prost(message, optional, tag = "2")]
     pub inference: ::core::option::Option<InferenceUsage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InferenceUsage {
     #[prost(map = "string, message", tag = "1")]
     pub models: ::std::collections::HashMap<::prost::alloc::string::String, ModelUsage>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ModelUsage {
     #[prost(uint64, tag = "1")]
     pub tokens: u64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HardwareUsage {
-    #[prost(uint64, tag = "1")]
-    pub cpu: u64,
-    #[prost(uint64, tag = "2")]
-    pub payload_io_read: u64,
-    #[prost(uint64, tag = "3")]
-    pub payload_io_write: u64,
-    #[prost(uint64, tag = "4")]
-    pub payload_index_io_read: u64,
-    #[prost(uint64, tag = "5")]
-    pub payload_index_io_write: u64,
-    #[prost(uint64, tag = "6")]
-    pub vector_io_read: u64,
-    #[prost(uint64, tag = "7")]
-    pub vector_io_write: u64,
+    #[prost(uint64, optional, tag = "1")]
+    pub cpu: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "2")]
+    pub payload_io_read: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "3")]
+    pub payload_io_write: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "4")]
+    pub payload_index_io_read: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "5")]
+    pub payload_index_io_write: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "6")]
+    pub vector_io_read: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "7")]
+    pub vector_io_write: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "8")]
+    pub remote_io_cached_read: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "9")]
+    pub remote_io_non_cached_read: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "10")]
+    pub updated_bytes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "11")]
+    pub updated_indexed_bytes: ::core::option::Option<u64>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum WriteOrderingType {
@@ -6238,6 +6804,7 @@ impl WriteOrderingType {
     }
 }
 /// Defines the mode of the upsert operation
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum UpdateMode {
@@ -6270,6 +6837,7 @@ impl UpdateMode {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ReadConsistencyType {
@@ -6302,6 +6870,7 @@ impl ReadConsistencyType {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum FieldType {
@@ -6346,6 +6915,7 @@ impl FieldType {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Direction {
@@ -6373,6 +6943,7 @@ impl Direction {
     }
 }
 /// How to use positive and negative vectors to find the results, default is `AverageVector`.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum RecommendStrategy {
@@ -6409,6 +6980,7 @@ impl RecommendStrategy {
         }
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Fusion {
@@ -6442,6 +7014,7 @@ impl Fusion {
 /// Available sampling methods:
 ///
 /// * `random` - Random sampling
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Sample {
@@ -6465,6 +7038,41 @@ impl Sample {
         }
     }
 }
+/// Defines how an error in one of the queries of a batch affects the whole batch
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum BatchErrorMode {
+    /// Default - an error in any query fails the whole batch request
+    FailBatch = 0,
+    /// An error caused by a query itself (e.g. a referenced point is not found)
+    /// fails only that query. Its result has the `error` field set,
+    /// other queries are executed normally.
+    /// Errors not related to a specific query (e.g. timeout, unavailable shards, strict mode)
+    /// still fail the whole batch.
+    FailQuery = 1,
+}
+impl BatchErrorMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::FailBatch => "FailBatch",
+            Self::FailQuery => "FailQuery",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FailBatch" => Some(Self::FailBatch),
+            "FailQuery" => Some(Self::FailQuery),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum UpdateStatus {
@@ -6504,6 +7112,44 @@ impl UpdateStatus {
         }
     }
 }
+/// Category of an error of a single query in a batch
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum QueryBatchErrorCode {
+    /// Any other error
+    Other = 0,
+    /// A point referenced by the query (e.g. as a recommend example) does not exist
+    PointNotFound = 1,
+    /// Some other object referenced by the query does not exist
+    NotFound = 2,
+    /// The query is invalid
+    BadRequest = 3,
+}
+impl QueryBatchErrorCode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Other => "Other",
+            Self::PointNotFound => "PointNotFound",
+            Self::NotFound => "NotFound",
+            Self::BadRequest => "BadRequest",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "Other" => Some(Self::Other),
+            "PointNotFound" => Some(Self::PointNotFound),
+            "NotFound" => Some(Self::NotFound),
+            "BadRequest" => Some(Self::BadRequest),
+            _ => None,
+        }
+    }
+}
 /// Generated client implementations.
 pub mod points_client {
     #![allow(
@@ -6512,6 +7158,7 @@ pub mod points_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -7355,6 +8002,7 @@ pub mod points_server {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     /// Generated trait containing gRPC methods that should be implemented for use with PointsServer.
@@ -9064,28 +9712,44 @@ pub mod points_server {
         const NAME: &'static str = SERVICE_NAME;
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CreateFullSnapshotRequest {}
+pub struct CreateFullSnapshotRequest {
+    /// Wait until the snapshot is created? Default is true. If false, the snapshot is created in the background and the response has no snapshot description.
+    #[prost(bool, optional, tag = "1")]
+    pub wait: ::core::option::Option<bool>,
+}
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListFullSnapshotsRequest {}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteFullSnapshotRequest {
     /// Name of the full snapshot
     #[prost(string, tag = "1")]
     pub snapshot_name: ::prost::alloc::string::String,
+    /// Wait until the snapshot is deleted? Default is true. If false, the snapshot is deleted in the background.
+    #[prost(bool, optional, tag = "2")]
+    pub wait: ::core::option::Option<bool>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateSnapshotRequest {
     /// Name of the collection
     #[prost(string, tag = "1")]
     pub collection_name: ::prost::alloc::string::String,
+    /// Wait until the snapshot is created? Default is true. If false, the snapshot is created in the background and the response has no snapshot description.
+    #[prost(bool, optional, tag = "2")]
+    pub wait: ::core::option::Option<bool>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListSnapshotsRequest {
     /// Name of the collection
     #[prost(string, tag = "1")]
     pub collection_name: ::prost::alloc::string::String,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteSnapshotRequest {
     /// Name of the collection
@@ -9094,7 +9758,11 @@ pub struct DeleteSnapshotRequest {
     /// Name of the collection snapshot
     #[prost(string, tag = "2")]
     pub snapshot_name: ::prost::alloc::string::String,
+    /// Wait until the snapshot is deleted? Default is true. If false, the snapshot is deleted in the background.
+    #[prost(bool, optional, tag = "3")]
+    pub wait: ::core::option::Option<bool>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SnapshotDescription {
     /// Name of the snapshot
@@ -9110,14 +9778,17 @@ pub struct SnapshotDescription {
     #[prost(string, optional, tag = "4")]
     pub checksum: ::core::option::Option<::prost::alloc::string::String>,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateSnapshotResponse {
+    /// Description of the created snapshot. Not set if the request had `wait` set to false.
     #[prost(message, optional, tag = "1")]
     pub snapshot_description: ::core::option::Option<SnapshotDescription>,
     /// Time spent to process
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListSnapshotsResponse {
     #[prost(message, repeated, tag = "1")]
@@ -9126,6 +9797,7 @@ pub struct ListSnapshotsResponse {
     #[prost(double, tag = "2")]
     pub time: f64,
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct DeleteSnapshotResponse {
     /// Time spent to process
@@ -9140,6 +9812,7 @@ pub mod snapshots_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -9373,6 +10046,7 @@ pub mod snapshots_server {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     /// Generated trait containing gRPC methods that should be implemented for use with SnapshotsServer.
@@ -9813,8 +10487,10 @@ pub mod snapshots_server {
         const NAME: &'static str = SERVICE_NAME;
     }
 }
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HealthCheckRequest {}
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HealthCheckReply {
     #[prost(string, tag = "1")]
@@ -9832,6 +10508,7 @@ pub mod qdrant_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -9948,6 +10625,7 @@ pub mod qdrant_server {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     /// Generated trait containing gRPC methods that should be implemented for use with QdrantServer.
