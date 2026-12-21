@@ -47,12 +47,21 @@ impl Qdrant {
     ///
     /// ```no_run
     ///# use qdrant_client::{Qdrant, QdrantError};
+    /// use qdrant_client::qdrant::CreateSnapshotRequestBuilder;
+    ///
     ///# async fn create_snapshot(client: &Qdrant)
     ///# -> Result<(), QdrantError> {
     /// client.create_snapshot("my_collection").await?;
+    ///
+    /// // Create the snapshot in the background, without waiting for it
+    /// client
+    ///     .create_snapshot(CreateSnapshotRequestBuilder::new("my_collection").wait(false))
+    ///     .await?;
     ///# Ok(())
     ///# }
     /// ```
+    ///
+    /// With `wait(false)` the response has no `snapshot_description`.
     ///
     /// Note: Snapshots are node-local. They only contain data of a single node. In distributed
     /// mode you must create a snapshot on each node separately. Each node has their own list of
@@ -245,17 +254,32 @@ impl Qdrant {
     ///
     /// ```no_run
     ///# use qdrant_client::{Qdrant, QdrantError};
+    /// use qdrant_client::qdrant::CreateFullSnapshotRequestBuilder;
+    ///
     ///# async fn create_snapshot(client: &Qdrant)
     ///# -> Result<(), QdrantError> {
-    /// client.create_full_snapshot().await?;
+    /// client
+    ///     .create_full_snapshot(CreateFullSnapshotRequestBuilder::new())
+    ///     .await?;
+    ///
+    /// // Create the snapshot in the background, without waiting for it
+    /// client
+    ///     .create_full_snapshot(CreateFullSnapshotRequestBuilder::new().wait(false))
+    ///     .await?;
     ///# Ok(())
     ///# }
     /// ```
     ///
+    /// With `wait(false)` the response has no `snapshot_description`.
+    ///
     /// Documentation: <https://qdrant.tech/documentation/concepts/snapshots/#create-full-storage-snapshot>
-    pub async fn create_full_snapshot(&self) -> QdrantResult<CreateSnapshotResponse> {
+    pub async fn create_full_snapshot(
+        &self,
+        request: impl Into<CreateFullSnapshotRequest>,
+    ) -> QdrantResult<CreateSnapshotResponse> {
+        let request = request.into();
         self.with_snapshot_client(|mut client| async move {
-            let result = client.create_full(CreateFullSnapshotRequest {}).await?;
+            let result = client.create_full(request).await?;
             Ok(result.into_inner())
         })
         .await
@@ -285,10 +309,17 @@ impl Qdrant {
     ///
     /// ```no_run
     ///# use qdrant_client::{Qdrant, QdrantError};
+    /// use qdrant_client::qdrant::DeleteFullSnapshotRequestBuilder;
+    ///
     ///# async fn delete_snapshot(client: &Qdrant)
     ///# -> Result<(), QdrantError> {
     /// client
     ///     .delete_full_snapshot("snapshot_name")
+    ///     .await?;
+    ///
+    /// // Delete in the background, without waiting for it
+    /// client
+    ///     .delete_full_snapshot(DeleteFullSnapshotRequestBuilder::new("snapshot_name").wait(false))
     ///     .await?;
     ///# Ok(())
     ///# }

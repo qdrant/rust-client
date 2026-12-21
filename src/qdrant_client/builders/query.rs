@@ -1,5 +1,5 @@
 use crate::qdrant::{
-    ContextInput, ContextInputBuilder, ContextInputPairBuilder, DiscoverInput,
+    ContextInput, ContextInputBuilder, ContextInputPairBuilder, Dbsf, DiscoverInput,
     DiscoverInputBuilder, Formula, Mmr, NearestInputWithMmr, OrderBy, OrderByBuilder,
     PrefetchQuery, PrefetchQueryBuilder, Query, QueryPointGroupsBuilder, QueryPointsBuilder,
     RecommendInput, RecommendInputBuilder, RelevanceFeedbackInput, Rrf, VectorInput,
@@ -84,6 +84,16 @@ impl Query {
     pub fn new_rrf(rrf: impl Into<Rrf>) -> Self {
         Self {
             variant: Some(crate::qdrant::query::Variant::Rrf(rrf.into())),
+        }
+    }
+
+    /// Distribution-based score fusion of the prefetches, with optional per-prefetch weights.
+    ///
+    /// Use [`DbsfBuilder`](crate::qdrant::DbsfBuilder) to set weights, or
+    /// [`Query::new_fusion(Fusion::Dbsf)`](Query::new_fusion) for the unweighted variant.
+    pub fn new_dbsf(dbsf: impl Into<Dbsf>) -> Self {
+        Self {
+            variant: Some(crate::qdrant::query::Variant::Dbsf(dbsf.into())),
         }
     }
 

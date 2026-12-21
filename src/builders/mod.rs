@@ -259,6 +259,15 @@ pub use update_batch_points_builder::UpdateBatchPointsBuilder;
 mod delete_snapshot_request_builder;
 pub use delete_snapshot_request_builder::DeleteSnapshotRequestBuilder;
 
+mod create_snapshot_request_builder;
+pub use create_snapshot_request_builder::CreateSnapshotRequestBuilder;
+
+mod create_full_snapshot_request_builder;
+pub use create_full_snapshot_request_builder::CreateFullSnapshotRequestBuilder;
+
+mod delete_full_snapshot_request_builder;
+pub use delete_full_snapshot_request_builder::DeleteFullSnapshotRequestBuilder;
+
 pub mod create_collection_builder;
 pub use create_collection_builder::CreateCollectionBuilder;
 
@@ -285,6 +294,9 @@ pub use mmr_builder::MmrBuilder;
 
 mod rrf_builder;
 pub use rrf_builder::RrfBuilder;
+
+mod dbsf_builder;
+pub use dbsf_builder::DbsfBuilder;
 
 mod relevance_feedback_input_builder;
 pub use relevance_feedback_input_builder::RelevanceFeedbackInputBuilder;

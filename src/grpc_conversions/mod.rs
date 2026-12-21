@@ -11,21 +11,22 @@ use crate::qdrant::{
     alias_operations, condition, create_vector_name_request, group_id, points_update_operation,
     quantization_config, quantization_config_diff, r#match, read_consistency, shard_key,
     start_from, target_vector, update_collection_cluster_setup_request, vector_example,
-    vectors_config, vectors_config_diff, with_payload_selector, with_vectors_selector,
-    AbortShardTransfer, AbortShardTransferBuilder, AliasOperations, BinaryQuantization,
-    BinaryQuantizationBuilder, Condition, CreateAlias, CreateShardKey, DeleteAlias, DeleteShardKey,
-    DenseVectorCreationConfig, DenseVectorCreationConfigBuilder, Disabled, FieldCondition, Filter,
-    GeoLineString, GeoPoint, GroupId, HasIdCondition, IsEmptyCondition, IsNullCondition, ListValue,
-    Match, MoveShard, MoveShardBuilder, NestedCondition, PayloadExcludeSelector,
-    PayloadIncludeSelector, PointId, PointsIdsList, PointsSelector, PointsUpdateOperation,
-    ProductQuantization, ProductQuantizationBuilder, QuantizationConfig, QuantizationConfigDiff,
-    ReadConsistency, RenameAlias, Replica, ReplicateShard, ReplicateShardBuilder, RestartTransfer,
-    ScalarQuantization, ScalarQuantizationBuilder, ShardKey, ShardKeySelector, SliceCondition,
-    SparseIndexConfig, SparseVectorCreationConfig, SparseVectorCreationConfigBuilder,
-    SparseVectorParams, StartFrom, Struct, TargetVector, TurboQuantization,
-    TurboQuantizationBuilder, Value, Vector, VectorExample, VectorParams, VectorParamsBuilder,
-    VectorParamsDiff, VectorParamsDiffBuilder, VectorParamsDiffMap, VectorParamsMap, VectorsConfig,
-    VectorsConfigDiff, VectorsSelector, WithPayloadSelector, WithVectorsSelector,
+    vectors_config, vectors_config_diff, with_payload_selector, with_prefetch_scores_selector,
+    with_vectors_selector, AbortShardTransfer, AbortShardTransferBuilder, AliasOperations,
+    BinaryQuantization, BinaryQuantizationBuilder, Condition, CreateAlias, CreateShardKey,
+    DeleteAlias, DeleteShardKey, DenseVectorCreationConfig, DenseVectorCreationConfigBuilder,
+    Disabled, FieldCondition, Filter, GeoLineString, GeoPoint, GroupId, HasIdCondition,
+    IsEmptyCondition, IsNullCondition, ListValue, Match, MoveShard, MoveShardBuilder,
+    NestedCondition, PayloadExcludeSelector, PayloadIncludeSelector, PointId, PointsIdsList,
+    PointsSelector, PointsUpdateOperation, ProductQuantization, ProductQuantizationBuilder,
+    QuantizationConfig, QuantizationConfigDiff, ReadConsistency, RenameAlias, Replica,
+    ReplicateShard, ReplicateShardBuilder, RestartTransfer, ScalarQuantization,
+    ScalarQuantizationBuilder, ShardKey, ShardKeySelector, SliceCondition, SparseIndexConfig,
+    SparseVectorCreationConfig, SparseVectorCreationConfigBuilder, SparseVectorParams, StartFrom,
+    Struct, TargetVector, TurboQuantization, TurboQuantizationBuilder, Value, Vector,
+    VectorExample, VectorParams, VectorParamsBuilder, VectorParamsDiff, VectorParamsDiffBuilder,
+    VectorParamsDiffMap, VectorParamsMap, VectorsConfig, VectorsConfigDiff, VectorsSelector,
+    WithPayloadSelector, WithPrefetchScoresSelector, WithVectorsSelector,
 };
 
 impl From<Vec<PointId>> for PointsSelector {
@@ -300,6 +301,14 @@ impl From<PayloadExcludeSelector> for with_payload_selector::SelectorOptions {
 
 impl From<with_vectors_selector::SelectorOptions> for WithVectorsSelector {
     fn from(value: with_vectors_selector::SelectorOptions) -> Self {
+        Self {
+            selector_options: Some(value),
+        }
+    }
+}
+
+impl From<with_prefetch_scores_selector::SelectorOptions> for WithPrefetchScoresSelector {
+    fn from(value: with_prefetch_scores_selector::SelectorOptions) -> Self {
         Self {
             selector_options: Some(value),
         }
