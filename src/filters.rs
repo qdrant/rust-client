@@ -210,13 +210,15 @@ impl qdrant::Condition {
 
     /// Create a [`Condition`] that matches a field against a certain value.
     ///
-    /// A single string has no conversion into [`MatchValue`]: pick the match it means,
-    /// [`Condition::matches_keyword`] for an exact keyword or
+    /// # Matching a string
+    ///
+    /// Prefer [`Condition::matches_keyword`] for an exact keyword match, or
     /// [`Condition::matches_text`] for a full-text match.
     ///
-    /// ```compile_fail
-    /// qdrant_client::qdrant::Condition::matches("city", "London".to_string());
-    /// ```
+    /// Passing a `String` here picks the match type from the value: a string containing
+    /// whitespace becomes a full-text [`MatchValue::Text`] match, anything else an exact
+    /// [`MatchValue::Keyword`] match. So `"Light Orange"` and `"Orange"` produce different
+    /// kinds of filters.
     ///
     /// # Examples:
     /// ```
@@ -519,6 +521,30 @@ impl qdrant::Condition {
 impl From<bool> for MatchValue {
     fn from(value: bool) -> Self {
         Self::Boolean(value)
+    }
+}
+
+/// Picks the match type from the value: a string containing whitespace becomes
+/// [`MatchValue::Text`] (full-text match), anything else [`MatchValue::Keyword`] (exact match).
+///
+/// Kept for compatibility. To choose the match type explicitly, use
+/// [`Condition::matches_keyword`](qdrant::Condition::matches_keyword) or
+/// [`Condition::matches_text`](qdrant::Condition::matches_text).
+///
+/// ```
+/// use qdrant_client::qdrant::r#match::MatchValue;
+///
+/// assert_eq!(MatchValue::from("Orange".to_string()), MatchValue::Keyword("Orange".into()));
+/// assert_eq!(MatchValue::from("Light Orange".to_string()), MatchValue::Text("Light Orange".into()));
+/// ```
+// TODO: remove in the next breaking release, see https://github.com/qdrant/rust-client/pull/314
+impl From<String> for MatchValue {
+    fn from(value: String) -> Self {
+        if value.contains(char::is_whitespace) {
+            Self::Text(value)
+        } else {
+            Self::Keyword(value)
+        }
     }
 }
 
