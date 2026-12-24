@@ -222,6 +222,7 @@ mod test {
             uri.parse().unwrap(),
             Duration::from_millis(200),
             Duration::from_secs(1),
+            None,
             false,
             1,
         );
