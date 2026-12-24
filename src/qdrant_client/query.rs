@@ -22,9 +22,9 @@ impl Qdrant {
     /// client
     ///     .query(
     ///         QueryPointsBuilder::new("my_collection")
-    ///             .filter(Filter::must([Condition::matches(
+    ///             .filter(Filter::must([Condition::matches_keyword(
     ///                 "city",
-    ///                 "London".to_string(),
+    ///                 "London"
     ///             )]))
     ///     )
     ///     .await?;
@@ -55,15 +55,15 @@ impl Qdrant {
     ///     .query_batch(
     ///         QueryBatchPointsBuilder::new("my_collection", vec![
     ///             QueryPointsBuilder::new("my_collection")
-    ///                 .filter(Filter::must([Condition::matches(
+    ///                 .filter(Filter::must([Condition::matches_keyword(
     ///                     "city",
-    ///                     "London".to_string(),
+    ///                     "London"
     ///                 )]))
     ///                 .build(),
     ///             QueryPointsBuilder::new("my_collection")
-    ///                 .filter(Filter::must([Condition::matches(
+    ///                 .filter(Filter::must([Condition::matches_keyword(
     ///                     "city",
-    ///                     "Berlin".to_string(),
+    ///                     "Berlin"
     ///                 )]))
     ///                 .build(),
     ///         ])
@@ -300,5 +300,158 @@ mod tests {
 
         let response = client.query(request).await.unwrap();
         assert_eq!(response.result.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn test_query_1_21_features() {
+        use crate::qdrant::{
+            BatchErrorMode, DbsfBuilder, QueryBatchErrorCode, QueryBatchPointsBuilder,
+            SearchParamsBuilder,
+        };
+
+        let client = Qdrant::from_url("http://localhost:6334").build().unwrap();
+        let collection_name = "test_collection_query_1_21";
+
+        let _ = client.delete_collection(collection_name).await;
+
+        let mut vector_config = VectorsConfigBuilder::default();
+        vector_config.add_named_vector_params("dense", VectorParamsBuilder::new(4, Distance::Dot));
+        let mut sparse_vector_config = SparseVectorsConfigBuilder::default();
+        sparse_vector_config
+            .add_named_vector_params("sparse", SparseVectorParamsBuilder::default());
+
+        client
+            .create_collection(
+                CreateCollectionBuilder::new(collection_name)
+                    .vectors_config(vector_config)
+                    .sparse_vectors_config(sparse_vector_config),
+            )
+            .await
+            .unwrap();
+
+        let points = (0..10u64)
+            .map(|i| {
+                let f = i as f32;
+                PointStruct::new(
+                    i,
+                    NamedVectors::default()
+                        .add_vector("dense", vec![f, 1.0, 10.0 - f, 0.5])
+                        .add_vector(
+                            "sparse",
+                            Vector::new_sparse(vec![1, 2, 3], vec![f, 1.0, 0.1 * f]),
+                        ),
+                    Payload::try_from(json!({"num": i})).unwrap(),
+                )
+            })
+            .collect::<Vec<_>>();
+        client
+            .upsert_points(UpsertPointsBuilder::new(collection_name, points).wait(true))
+            .await
+            .unwrap();
+
+        // Weighted DBSF fusion with per-prefetch scores
+        let response = client
+            .query(
+                QueryPointsBuilder::new(collection_name)
+                    .add_prefetch(
+                        PrefetchQueryBuilder::default()
+                            .using("dense")
+                            .query(Query::new_nearest(vec![1.0, 0.0, 0.0, 0.0]))
+                            .limit(5u64),
+                    )
+                    .add_prefetch(
+                        PrefetchQueryBuilder::default()
+                            .using("sparse")
+                            .query(VectorInput::new_sparse(vec![1, 3], vec![1.0, 1.0]))
+                            .limit(5u64),
+                    )
+                    .query(Query::new_dbsf(DbsfBuilder::with_weights(vec![3.0, 1.0])))
+                    .with_prefetch_scores(true)
+                    .limit(5),
+            )
+            .await
+            .unwrap();
+        assert!(!response.result.is_empty());
+        for point in &response.result {
+            assert_eq!(point.prefetch.len(), 2, "one entry per prefetch");
+            assert!(point.prefetch.iter().any(|p| p.kind.is_some()));
+        }
+
+        // Prefetch scores are not returned by default
+        let response = client
+            .query(
+                QueryPointsBuilder::new(collection_name)
+                    .add_prefetch(
+                        PrefetchQueryBuilder::default()
+                            .using("dense")
+                            .query(Query::new_nearest(vec![1.0, 0.0, 0.0, 0.0])),
+                    )
+                    .query(Query::new_dbsf(DbsfBuilder::new()))
+                    .limit(3),
+            )
+            .await
+            .unwrap();
+        assert!(response.result.iter().all(|p| p.prefetch.is_empty()));
+
+        // Approximate sparse search
+        let response = client
+            .query(
+                QueryPointsBuilder::new(collection_name)
+                    .using("sparse")
+                    .query(VectorInput::new_sparse(vec![1, 2, 3], vec![1.0, 0.1, 0.5]))
+                    .params(SearchParamsBuilder::default().max_sparse_dims(1))
+                    .limit(3),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.result.len(), 3);
+
+        // Per-query errors in a batch
+        let ok_query = QueryPointsBuilder::new(collection_name)
+            .using("dense")
+            .query(Query::new_nearest(vec![1.0, 0.0, 0.0, 0.0]))
+            .limit(2)
+            .build();
+        let failing_query = QueryPointsBuilder::new(collection_name)
+            .using("dense")
+            .query(Query::new_recommend(
+                RecommendInputBuilder::default().add_positive(PointId::from(12345)),
+            ))
+            .limit(2)
+            .build();
+
+        let response = client
+            .query_batch(
+                QueryBatchPointsBuilder::new(
+                    collection_name,
+                    vec![ok_query.clone(), failing_query.clone()],
+                )
+                .on_error(BatchErrorMode::FailQuery),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.result.len(), 2);
+        assert!(response.result[0].error.is_none());
+        assert_eq!(response.result[0].result.len(), 2);
+        let error = response.result[1].error.as_ref().expect("query error");
+        assert_eq!(error.code(), QueryBatchErrorCode::PointNotFound);
+        assert_eq!(
+            error
+                .point_id
+                .as_ref()
+                .and_then(|id| id.point_id_options.clone()),
+            Some(crate::qdrant::point_id::PointIdOptions::Num(12345)),
+        );
+
+        // Default mode fails the whole batch
+        let result = client
+            .query_batch(QueryBatchPointsBuilder::new(
+                collection_name,
+                vec![ok_query, failing_query],
+            ))
+            .await;
+        assert!(result.is_err());
+
+        client.delete_collection(collection_name).await.unwrap();
     }
 }

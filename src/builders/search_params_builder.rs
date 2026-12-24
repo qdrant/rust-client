@@ -24,6 +24,11 @@ pub struct SearchParamsBuilder {
     ///
     /// Which population sparse vector IDF statistics are computed over
     pub(crate) idf: Option<Option<IdfParams>>,
+    /// Only applicable to sparse vectors.
+    /// Keep only the provided number of dimensions from the query. Dimensions are selected by
+    /// largest absolute weight. This parameter enables approximate sparse search (Qdrant's
+    /// default is exact): use with caution. Cannot be used together with `exact`.
+    pub(crate) max_sparse_dims: Option<Option<u64>>,
 }
 
 impl SearchParamsBuilder {
@@ -77,6 +82,16 @@ impl SearchParamsBuilder {
         new
     }
 
+    /// Only applicable to sparse vectors.
+    /// Keep only the provided number of dimensions from the query. Dimensions are selected by
+    /// largest absolute weight. This parameter enables approximate sparse search (Qdrant's
+    /// default is exact): use with caution. Cannot be used together with `exact`.
+    pub fn max_sparse_dims(self, value: u64) -> Self {
+        let mut new = self;
+        new.max_sparse_dims = Option::Some(Option::Some(value));
+        new
+    }
+
     fn build_inner(self) -> Result<SearchParams, std::convert::Infallible> {
         Ok(SearchParams {
             hnsw_ef: self.hnsw_ef.unwrap_or_default(),
@@ -85,6 +100,7 @@ impl SearchParamsBuilder {
             indexed_only: self.indexed_only.unwrap_or_default(),
             acorn: self.acorn.unwrap_or_default(),
             idf: self.idf.unwrap_or_default(),
+            max_sparse_dims: self.max_sparse_dims.unwrap_or_default(),
         })
     }
     /// Create an empty builder, with all fields set to `None` or `PhantomData`.
@@ -96,6 +112,7 @@ impl SearchParamsBuilder {
             indexed_only: core::default::Default::default(),
             acorn: core::default::Default::default(),
             idf: core::default::Default::default(),
+            max_sparse_dims: core::default::Default::default(),
         }
     }
 }

@@ -210,6 +210,16 @@ impl qdrant::Condition {
 
     /// Create a [`Condition`] that matches a field against a certain value.
     ///
+    /// # Matching a string
+    ///
+    /// Prefer [`Condition::matches_keyword`] for an exact keyword match, or
+    /// [`Condition::matches_text`] for a full-text match.
+    ///
+    /// Passing a `String` here picks the match type from the value: a string containing
+    /// whitespace becomes a full-text [`MatchValue::Text`] match, anything else an exact
+    /// [`MatchValue::Keyword`] match. So `"Light Orange"` and `"Orange"` produce different
+    /// kinds of filters.
+    ///
     /// # Examples:
     /// ```
     /// qdrant_client::qdrant::Condition::matches("number", 42);
@@ -221,6 +231,24 @@ impl qdrant::Condition {
                 key: field.into(),
                 r#match: Some(qdrant::Match {
                     match_value: Some(r#match.into()),
+                }),
+                ..Default::default()
+            })),
+        }
+    }
+
+    /// Create a [`Condition`] that matches a keyword field exactly, whitespace included.
+    ///
+    /// # Examples:
+    /// ```
+    /// qdrant_client::qdrant::Condition::matches_keyword("city", "New York");
+    /// ```
+    pub fn matches_keyword(field: impl Into<String>, keyword: impl Into<String>) -> Self {
+        Self {
+            condition_one_of: Some(ConditionOneOf::Field(qdrant::FieldCondition {
+                key: field.into(),
+                r#match: Some(qdrant::Match {
+                    match_value: Some(MatchValue::Keyword(keyword.into())),
                 }),
                 ..Default::default()
             })),
@@ -496,12 +524,20 @@ impl From<bool> for MatchValue {
     }
 }
 
-impl From<i64> for MatchValue {
-    fn from(value: i64) -> Self {
-        Self::Integer(value)
-    }
-}
-
+/// Picks the match type from the value: a string containing whitespace becomes
+/// [`MatchValue::Text`] (full-text match), anything else [`MatchValue::Keyword`] (exact match).
+///
+/// Kept for compatibility. To choose the match type explicitly, use
+/// [`Condition::matches_keyword`](qdrant::Condition::matches_keyword) or
+/// [`Condition::matches_text`](qdrant::Condition::matches_text).
+///
+/// ```
+/// use qdrant_client::qdrant::r#match::MatchValue;
+///
+/// assert_eq!(MatchValue::from("Orange".to_string()), MatchValue::Keyword("Orange".into()));
+/// assert_eq!(MatchValue::from("Light Orange".to_string()), MatchValue::Text("Light Orange".into()));
+/// ```
+// TODO: remove in the next breaking release, see https://github.com/qdrant/rust-client/pull/314
 impl From<String> for MatchValue {
     fn from(value: String) -> Self {
         if value.contains(char::is_whitespace) {
@@ -509,6 +545,12 @@ impl From<String> for MatchValue {
         } else {
             Self::Keyword(value)
         }
+    }
+}
+
+impl From<i64> for MatchValue {
+    fn from(value: i64) -> Self {
+        Self::Integer(value)
     }
 }
 

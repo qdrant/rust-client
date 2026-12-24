@@ -334,6 +334,13 @@ impl HardwareUsage {
     }
 
     pub(crate) fn aggregate(self, other: Self) -> Self {
+        fn sum(a: Option<u64>, b: Option<u64>) -> Option<u64> {
+            match (a, b) {
+                (Some(a), Some(b)) => Some(a.saturating_add(b)),
+                (a, b) => a.or(b),
+            }
+        }
+
         let Self {
             cpu,
             payload_io_read,
@@ -342,16 +349,27 @@ impl HardwareUsage {
             payload_index_io_write,
             vector_io_read,
             vector_io_write,
+            remote_io_cached_read,
+            remote_io_non_cached_read,
+            updated_bytes,
+            updated_indexed_bytes,
         } = other;
 
         Self {
-            cpu: self.cpu + cpu,
-            payload_io_read: self.payload_io_read + payload_io_read,
-            payload_io_write: self.payload_io_write + payload_io_write,
-            payload_index_io_read: self.payload_index_io_read + payload_index_io_read,
-            payload_index_io_write: self.payload_index_io_write + payload_index_io_write,
-            vector_io_read: self.vector_io_read + vector_io_read,
-            vector_io_write: self.vector_io_write + vector_io_write,
+            cpu: sum(self.cpu, cpu),
+            payload_io_read: sum(self.payload_io_read, payload_io_read),
+            payload_io_write: sum(self.payload_io_write, payload_io_write),
+            payload_index_io_read: sum(self.payload_index_io_read, payload_index_io_read),
+            payload_index_io_write: sum(self.payload_index_io_write, payload_index_io_write),
+            vector_io_read: sum(self.vector_io_read, vector_io_read),
+            vector_io_write: sum(self.vector_io_write, vector_io_write),
+            remote_io_cached_read: sum(self.remote_io_cached_read, remote_io_cached_read),
+            remote_io_non_cached_read: sum(
+                self.remote_io_non_cached_read,
+                remote_io_non_cached_read,
+            ),
+            updated_bytes: sum(self.updated_bytes, updated_bytes),
+            updated_indexed_bytes: sum(self.updated_indexed_bytes, updated_indexed_bytes),
         }
     }
 }
