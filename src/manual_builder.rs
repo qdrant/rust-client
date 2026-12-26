@@ -7,6 +7,10 @@ use std::path::PathBuf;
 
 use derive_builder::Builder;
 
+// `qdrant.rs` has its own `points_update_operation` module, which shadows the one below in its
+// `pub use manual_builder::*`. Re-export these builders here so they are reachable as `qdrant::*`.
+pub use self::points_update_operation::{PointStructListBuilder, UpdateVectorsBuilder};
+
 /// Builder for service types within qdrant::points_update_operation.
 /// This sub-module is necessary since we do a `use manual_builder::*` in the qdrant.rs file to have
 /// all builder coming from qdrant.rs file in the user API. However there are some builder types here

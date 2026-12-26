@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use qdrant_client::qdrant::points_update_operation::Operation;
 use qdrant_client::qdrant::{
     AbortShardTransferBuilder, AcornSearchParamsBuilder, BatchErrorMode, BinaryQuantizationBuilder,
     ClearPayloadPointsBuilder, ContextInputBuilder, ContextInputPairBuilder, CountPointsBuilder,
@@ -9,18 +10,19 @@ use qdrant_client::qdrant::{
     DeleteFullSnapshotRequestBuilder, DeletePayloadPointsBuilder, DeletePointVectorsBuilder,
     DeletePointsBuilder, DeleteShardKeyRequestBuilder, DeleteSnapshotRequestBuilder,
     DeleteVectorNameRequestBuilder, DenseVectorCreationConfigBuilder, DiscoverBatchPointsBuilder,
-    DiscoverInputBuilder, DiscoverPointsBuilder, Distance, FacetCountsBuilder, FieldType,
+    DiscoverInputBuilder, DiscoverPointsBuilder, Distance, FacetCountsBuilder, FieldType, Filter,
     GetPointsBuilder, IntegerIndexParamsBuilder, KeywordIndexParamsBuilder, LookupLocationBuilder,
     Memory, MoveShardBuilder, MultiVectorComparator, MultiVectorConfigBuilder, OrderByBuilder,
-    ProductQuantizationBuilder, QueryBatchPointsBuilder, QueryPointGroupsBuilder,
-    QueryPointsBuilder, RecommendBatchPointsBuilder, RecommendPointGroupsBuilder,
-    RecommendPointsBuilder, RenameAliasBuilder, ReplicaBuilder, ReplicatePointsBuilder,
-    ReplicateShardBuilder, RrfBuilder, ScrollPointsBuilder, SearchBatchPointsBuilder,
-    SearchMatrixPointsBuilder, SearchPointGroupsBuilder, SearchPointsBuilder,
-    SetPayloadPointsBuilder, ShardKey, ShardKeySelectorBuilder, SparseVectorCreationConfigBuilder,
-    TextIndexParamsBuilder, TokenizerType, TurboQuantizationBuilder, UpdateBatchPointsBuilder,
-    UpdateCollectionBuilder, UpdateCollectionClusterSetupRequestBuilder, UpdatePointVectorsBuilder,
-    UpsertPointsBuilder, VectorParamsBuilder, WithLookupBuilder,
+    PointStructListBuilder, ProductQuantizationBuilder, QueryBatchPointsBuilder,
+    QueryPointGroupsBuilder, QueryPointsBuilder, RecommendBatchPointsBuilder,
+    RecommendPointGroupsBuilder, RecommendPointsBuilder, RenameAliasBuilder, ReplicaBuilder,
+    ReplicatePointsBuilder, ReplicateShardBuilder, RrfBuilder, ScrollPointsBuilder,
+    SearchBatchPointsBuilder, SearchMatrixPointsBuilder, SearchPointGroupsBuilder,
+    SearchPointsBuilder, SetPayloadPointsBuilder, ShardKey, ShardKeySelectorBuilder,
+    SparseVectorCreationConfigBuilder, TextIndexParamsBuilder, TokenizerType,
+    TurboQuantizationBuilder, UpdateBatchPointsBuilder, UpdateCollectionBuilder,
+    UpdateCollectionClusterSetupRequestBuilder, UpdateMode, UpdatePointVectorsBuilder,
+    UpdateVectorsBuilder, UpsertPointsBuilder, VectorParamsBuilder, WithLookupBuilder,
 };
 
 /// TLDR; Ensures new fields introduced in protobuf updates won't cause a panic at runtime due to missing derive_builder attributes.
@@ -165,4 +167,20 @@ fn builder_coverage() {
         .disabled_stemmer()
         .memory(Memory::Cached)
         .build();
+
+    // Operations for batch updates
+    let mut upsert = PointStructListBuilder::new([]);
+    upsert
+        .update_filter(Filter::default())
+        .update_mode(UpdateMode::UpdateOnly);
+    let mut update_vectors = UpdateVectorsBuilder::new([]);
+    update_vectors.update_filter(Filter::default());
+    UpdateBatchPointsBuilder::new(
+        "my_collection",
+        [
+            Operation::from(upsert.build()).into(),
+            Operation::from(update_vectors.build()).into(),
+        ],
+    )
+    .build();
 }
