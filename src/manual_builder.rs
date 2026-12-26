@@ -9,7 +9,11 @@ use derive_builder::Builder;
 
 // `qdrant.rs` has its own `points_update_operation` module, which shadows the one below in its
 // `pub use manual_builder::*`. Re-export these builders here so they are reachable as `qdrant::*`.
-pub use self::points_update_operation::{PointStructListBuilder, UpdateVectorsBuilder};
+// `DeletePointsBuilder` is left out: its name is taken by the builder for `qdrant::DeletePoints`.
+pub use self::points_update_operation::{
+    ClearPayloadBuilder, DeletePayloadBuilder, DeleteVectorsBuilder, OverwritePayloadBuilder,
+    PointStructListBuilder, SetPayloadBuilder, UpdateVectorsBuilder,
+};
 
 /// Builder for service types within qdrant::points_update_operation.
 /// This sub-module is necessary since we do a `use manual_builder::*` in the qdrant.rs file to have
@@ -28,6 +32,7 @@ pub mod points_update_operation {
         UpdateMode, Value, VectorsSelector,
     };
 
+    #[must_use]
     #[derive(Clone)]
     pub struct PointStructListBuilder {
         points: Vec<PointStruct>,
@@ -48,39 +53,39 @@ pub mod points_update_operation {
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
         /// Filter to apply when updating existing points. Only points matching this filter will be updated.
         /// Points that don't match will keep their current state. New points will be inserted regardless of the filter.
-        pub fn update_filter(&mut self, update_filter: impl Into<Filter>) -> &mut Self {
+        pub fn update_filter(mut self, update_filter: impl Into<Filter>) -> Self {
             self.update_filter = Some(update_filter.into());
             self
         }
 
         /// Mode of the upsert operation: insert_only, upsert (default), update_only
-        pub fn update_mode(&mut self, update_mode: UpdateMode) -> &mut Self {
+        pub fn update_mode(mut self, update_mode: UpdateMode) -> Self {
             self.update_mode = Some(update_mode.into());
             self
         }
 
-        fn build_inner(&self) -> Result<PointStructList, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<PointStructList, ()> {
             Ok(PointStructList {
-                points: builder.points,
-                shard_key_selector: builder.shard_key_selector,
-                update_filter: builder.update_filter,
-                update_mode: builder.update_mode,
+                points: self.points,
+                shard_key_selector: self.shard_key_selector,
+                update_filter: self.update_filter,
+                update_mode: self.update_mode,
             })
         }
     }
 
     builder_type_conversions!(PointStructList, PointStructListBuilder);
 
+    #[must_use]
     #[derive(Clone)]
     pub struct SetPayloadBuilder {
         payload: HashMap<String, Value>,
@@ -101,9 +106,9 @@ pub mod points_update_operation {
 
         /// Affected points
         pub fn points_selector(
-            &mut self,
+            mut self,
             points_selector: impl Into<points_selector::PointsSelectorOneOf>,
-        ) -> &mut Self {
+        ) -> Self {
             self.points_selector = Some(PointsSelector {
                 points_selector_one_of: Some(points_selector.into()),
             });
@@ -112,32 +117,32 @@ pub mod points_update_operation {
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
         /// Option for indicate property of payload
-        pub fn key(&mut self, key: impl Into<String>) -> &mut Self {
+        pub fn key(mut self, key: impl Into<String>) -> Self {
             self.key = Some(key.into());
             self
         }
 
-        fn build_inner(&self) -> Result<SetPayload, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<SetPayload, ()> {
             Ok(SetPayload {
-                payload: builder.payload,
-                points_selector: builder.points_selector,
-                shard_key_selector: builder.shard_key_selector,
-                key: builder.key,
+                payload: self.payload,
+                points_selector: self.points_selector,
+                shard_key_selector: self.shard_key_selector,
+                key: self.key,
             })
         }
     }
 
     builder_type_conversions!(SetPayload, SetPayloadBuilder);
 
+    #[must_use]
     #[derive(Clone)]
     pub struct OverwritePayloadBuilder {
         payload: HashMap<String, Value>,
@@ -158,9 +163,9 @@ pub mod points_update_operation {
 
         /// Affected points
         pub fn points_selector(
-            &mut self,
+            mut self,
             points_selector: impl Into<points_selector::PointsSelectorOneOf>,
-        ) -> &mut Self {
+        ) -> Self {
             self.points_selector = Some(PointsSelector {
                 points_selector_one_of: Some(points_selector.into()),
             });
@@ -169,32 +174,32 @@ pub mod points_update_operation {
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
         /// Option for indicate property of payload
-        pub fn key(&mut self, key: impl Into<String>) -> &mut Self {
+        pub fn key(mut self, key: impl Into<String>) -> Self {
             self.key = Some(key.into());
             self
         }
 
-        fn build_inner(&self) -> Result<OverwritePayload, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<OverwritePayload, ()> {
             Ok(OverwritePayload {
-                payload: builder.payload,
-                points_selector: builder.points_selector,
-                shard_key_selector: builder.shard_key_selector,
-                key: builder.key,
+                payload: self.payload,
+                points_selector: self.points_selector,
+                shard_key_selector: self.shard_key_selector,
+                key: self.key,
             })
         }
     }
 
     builder_type_conversions!(OverwritePayload, OverwritePayloadBuilder);
 
+    #[must_use]
     #[derive(Clone)]
     pub struct DeletePayloadBuilder {
         keys: Vec<String>,
@@ -213,9 +218,9 @@ pub mod points_update_operation {
 
         /// Affected points
         pub fn points_selector(
-            &mut self,
+            mut self,
             points_selector: impl Into<points_selector::PointsSelectorOneOf>,
-        ) -> &mut Self {
+        ) -> Self {
             self.points_selector = Some(PointsSelector {
                 points_selector_one_of: Some(points_selector.into()),
             });
@@ -224,25 +229,25 @@ pub mod points_update_operation {
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
-        fn build_inner(&self) -> Result<DeletePayload, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<DeletePayload, ()> {
             Ok(DeletePayload {
-                keys: builder.keys,
-                points_selector: builder.points_selector,
-                shard_key_selector: builder.shard_key_selector,
+                keys: self.keys,
+                points_selector: self.points_selector,
+                shard_key_selector: self.shard_key_selector,
             })
         }
     }
 
     builder_type_conversions!(DeletePayload, DeletePayloadBuilder);
 
+    #[must_use]
     #[derive(Clone)]
     pub struct UpdateVectorsBuilder {
         points: Vec<PointVectors>,
@@ -261,31 +266,31 @@ pub mod points_update_operation {
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
         /// If specified, only points that match this filter will be updated
-        pub fn update_filter(&mut self, update_filter: impl Into<Filter>) -> &mut Self {
+        pub fn update_filter(mut self, update_filter: impl Into<Filter>) -> Self {
             self.update_filter = Some(update_filter.into());
             self
         }
 
-        fn build_inner(&self) -> Result<UpdateVectors, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<UpdateVectors, ()> {
             Ok(UpdateVectors {
-                points: builder.points,
-                shard_key_selector: builder.shard_key_selector,
-                update_filter: builder.update_filter,
+                points: self.points,
+                shard_key_selector: self.shard_key_selector,
+                update_filter: self.update_filter,
             })
         }
     }
 
     builder_type_conversions!(UpdateVectors, UpdateVectorsBuilder);
 
+    #[must_use]
     #[derive(Clone, Default)]
     pub struct DeleteVectorsBuilder {
         points_selector: Option<PointsSelector>,
@@ -304,9 +309,9 @@ pub mod points_update_operation {
 
         /// Affected points
         pub fn points_selector(
-            &mut self,
+            mut self,
             points_selector: impl Into<points_selector::PointsSelectorOneOf>,
-        ) -> &mut Self {
+        ) -> Self {
             self.points_selector = Some(PointsSelector {
                 points_selector_one_of: Some(points_selector.into()),
             });
@@ -314,32 +319,32 @@ pub mod points_update_operation {
         }
 
         /// List of vector names to delete
-        pub fn vectors(&mut self, vectors: impl Into<VectorsSelector>) -> &mut Self {
+        pub fn vectors(mut self, vectors: impl Into<VectorsSelector>) -> Self {
             self.vectors = Some(vectors.into());
             self
         }
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
-        fn build_inner(&self) -> Result<DeleteVectors, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<DeleteVectors, ()> {
             Ok(DeleteVectors {
-                points_selector: builder.points_selector,
-                vectors: builder.vectors,
-                shard_key_selector: builder.shard_key_selector,
+                points_selector: self.points_selector,
+                vectors: self.vectors,
+                shard_key_selector: self.shard_key_selector,
             })
         }
     }
 
     builder_type_conversions!(DeleteVectors, DeleteVectorsBuilder);
 
+    #[must_use]
     #[derive(Clone, Default)]
     pub struct DeletePointsBuilder {
         points: Option<PointsSelector>,
@@ -355,10 +360,7 @@ pub mod points_update_operation {
         }
 
         /// Affected points
-        pub fn points(
-            &mut self,
-            points: impl Into<points_selector::PointsSelectorOneOf>,
-        ) -> &mut Self {
+        pub fn points(mut self, points: impl Into<points_selector::PointsSelectorOneOf>) -> Self {
             self.points = Some(PointsSelector {
                 points_selector_one_of: Some(points.into()),
             });
@@ -367,24 +369,24 @@ pub mod points_update_operation {
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
-        fn build_inner(&self) -> Result<DeletePoints, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<DeletePoints, ()> {
             Ok(DeletePoints {
-                points: builder.points,
-                shard_key_selector: builder.shard_key_selector,
+                points: self.points,
+                shard_key_selector: self.shard_key_selector,
             })
         }
     }
 
     builder_type_conversions!(DeletePoints, DeletePointsBuilder);
 
+    #[must_use]
     #[derive(Clone, Default)]
     pub struct ClearPayloadBuilder {
         points: Option<PointsSelector>,
@@ -400,10 +402,7 @@ pub mod points_update_operation {
         }
 
         /// Affected points
-        pub fn points(
-            &mut self,
-            points: impl Into<points_selector::PointsSelectorOneOf>,
-        ) -> &mut Self {
+        pub fn points(mut self, points: impl Into<points_selector::PointsSelectorOneOf>) -> Self {
             self.points = Some(PointsSelector {
                 points_selector_one_of: Some(points.into()),
             });
@@ -412,18 +411,17 @@ pub mod points_update_operation {
 
         /// Option for custom sharding to specify used shard keys
         pub fn shard_key_selector(
-            &mut self,
+            mut self,
             shard_key_selector: impl Into<ShardKeySelector>,
-        ) -> &mut Self {
+        ) -> Self {
             self.shard_key_selector = Some(shard_key_selector.into());
             self
         }
 
-        fn build_inner(&self) -> Result<ClearPayload, ()> {
-            let builder = self.clone();
+        fn build_inner(self) -> Result<ClearPayload, ()> {
             Ok(ClearPayload {
-                points: builder.points,
-                shard_key_selector: builder.shard_key_selector,
+                points: self.points,
+                shard_key_selector: self.shard_key_selector,
             })
         }
     }
@@ -474,11 +472,10 @@ mod tests {
     fn point_struct_list_update_options() {
         let filter = Filter::must([Condition::matches("version", 1)]);
 
-        let mut builder = PointStructListBuilder::new(vec![PointStruct::default()]);
-        builder
+        let list = PointStructListBuilder::new(vec![PointStruct::default()])
             .update_filter(filter.clone())
-            .update_mode(UpdateMode::UpdateOnly);
-        let list = builder.build();
+            .update_mode(UpdateMode::UpdateOnly)
+            .build();
         assert_eq!(list.update_filter, Some(filter));
         assert_eq!(list.update_mode, Some(UpdateMode::UpdateOnly.into()));
 
@@ -491,9 +488,10 @@ mod tests {
     fn update_vectors_update_filter() {
         let filter = Filter::must([Condition::matches("version", 1)]);
 
-        let mut builder = UpdateVectorsBuilder::new(vec![PointVectors::default()]);
-        builder.update_filter(filter.clone());
-        assert_eq!(builder.build().update_filter, Some(filter));
+        let update = UpdateVectorsBuilder::new(vec![PointVectors::default()])
+            .update_filter(filter.clone())
+            .build();
+        assert_eq!(update.update_filter, Some(filter));
 
         let update = UpdateVectorsBuilder::new(vec![PointVectors::default()]).build();
         assert_eq!(update.update_filter, None);

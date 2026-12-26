@@ -3,26 +3,28 @@ use std::collections::HashMap;
 use qdrant_client::qdrant::points_update_operation::Operation;
 use qdrant_client::qdrant::{
     AbortShardTransferBuilder, AcornSearchParamsBuilder, BatchErrorMode, BinaryQuantizationBuilder,
-    ClearPayloadPointsBuilder, ContextInputBuilder, ContextInputPairBuilder, CountPointsBuilder,
-    CreateAliasBuilder, CreateFieldIndexCollectionBuilder, CreateFullSnapshotRequestBuilder,
-    CreateShardKeyRequestBuilder, CreateSnapshotRequestBuilder, CreateVectorNameRequestBuilder,
-    DbsfBuilder, DeleteCollectionBuilder, DeleteFieldIndexCollectionBuilder,
-    DeleteFullSnapshotRequestBuilder, DeletePayloadPointsBuilder, DeletePointVectorsBuilder,
-    DeletePointsBuilder, DeleteShardKeyRequestBuilder, DeleteSnapshotRequestBuilder,
-    DeleteVectorNameRequestBuilder, DenseVectorCreationConfigBuilder, DiscoverBatchPointsBuilder,
+    ClearPayloadBuilder, ClearPayloadPointsBuilder, ContextInputBuilder, ContextInputPairBuilder,
+    CountPointsBuilder, CreateAliasBuilder, CreateFieldIndexCollectionBuilder,
+    CreateFullSnapshotRequestBuilder, CreateShardKeyRequestBuilder, CreateSnapshotRequestBuilder,
+    CreateVectorNameRequestBuilder, DbsfBuilder, DeleteCollectionBuilder,
+    DeleteFieldIndexCollectionBuilder, DeleteFullSnapshotRequestBuilder, DeletePayloadBuilder,
+    DeletePayloadPointsBuilder, DeletePointVectorsBuilder, DeletePointsBuilder,
+    DeleteShardKeyRequestBuilder, DeleteSnapshotRequestBuilder, DeleteVectorNameRequestBuilder,
+    DeleteVectorsBuilder, DenseVectorCreationConfigBuilder, DiscoverBatchPointsBuilder,
     DiscoverInputBuilder, DiscoverPointsBuilder, Distance, FacetCountsBuilder, FieldType, Filter,
     GetPointsBuilder, IntegerIndexParamsBuilder, KeywordIndexParamsBuilder, LookupLocationBuilder,
     Memory, MoveShardBuilder, MultiVectorComparator, MultiVectorConfigBuilder, OrderByBuilder,
-    PointStructListBuilder, ProductQuantizationBuilder, QueryBatchPointsBuilder,
-    QueryPointGroupsBuilder, QueryPointsBuilder, RecommendBatchPointsBuilder,
-    RecommendPointGroupsBuilder, RecommendPointsBuilder, RenameAliasBuilder, ReplicaBuilder,
-    ReplicatePointsBuilder, ReplicateShardBuilder, RrfBuilder, ScrollPointsBuilder,
-    SearchBatchPointsBuilder, SearchMatrixPointsBuilder, SearchPointGroupsBuilder,
-    SearchPointsBuilder, SetPayloadPointsBuilder, ShardKey, ShardKeySelectorBuilder,
-    SparseVectorCreationConfigBuilder, TextIndexParamsBuilder, TokenizerType,
-    TurboQuantizationBuilder, UpdateBatchPointsBuilder, UpdateCollectionBuilder,
+    OverwritePayloadBuilder, PointStructListBuilder, ProductQuantizationBuilder,
+    QueryBatchPointsBuilder, QueryPointGroupsBuilder, QueryPointsBuilder,
+    RecommendBatchPointsBuilder, RecommendPointGroupsBuilder, RecommendPointsBuilder,
+    RenameAliasBuilder, ReplicaBuilder, ReplicatePointsBuilder, ReplicateShardBuilder, RrfBuilder,
+    ScrollPointsBuilder, SearchBatchPointsBuilder, SearchMatrixPointsBuilder,
+    SearchPointGroupsBuilder, SearchPointsBuilder, SetPayloadBuilder, SetPayloadPointsBuilder,
+    ShardKey, ShardKeySelectorBuilder, SparseVectorCreationConfigBuilder, TextIndexParamsBuilder,
+    TokenizerType, TurboQuantizationBuilder, UpdateBatchPointsBuilder, UpdateCollectionBuilder,
     UpdateCollectionClusterSetupRequestBuilder, UpdateMode, UpdatePointVectorsBuilder,
-    UpdateVectorsBuilder, UpsertPointsBuilder, VectorParamsBuilder, WithLookupBuilder,
+    UpdateVectorsBuilder, UpsertPointsBuilder, VectorParamsBuilder, VectorsSelector,
+    WithLookupBuilder,
 };
 
 /// TLDR; Ensures new fields introduced in protobuf updates won't cause a panic at runtime due to missing derive_builder attributes.
@@ -169,17 +171,39 @@ fn builder_coverage() {
         .build();
 
     // Operations for batch updates
-    let mut upsert = PointStructListBuilder::new([]);
-    upsert
+    let upsert = PointStructListBuilder::new([])
         .update_filter(Filter::default())
-        .update_mode(UpdateMode::UpdateOnly);
-    let mut update_vectors = UpdateVectorsBuilder::new([]);
-    update_vectors.update_filter(Filter::default());
+        .update_mode(UpdateMode::UpdateOnly)
+        .build();
+    let update_vectors = UpdateVectorsBuilder::new([])
+        .update_filter(Filter::default())
+        .build();
+    let set_payload = SetPayloadBuilder::new(HashMap::new())
+        .points_selector(Filter::default())
+        .key("key")
+        .build();
+    let overwrite_payload = OverwritePayloadBuilder::new(HashMap::new())
+        .points_selector(Filter::default())
+        .key("key")
+        .build();
+    let delete_payload = DeletePayloadBuilder::new([])
+        .points_selector(Filter::default())
+        .build();
+    let delete_vectors = DeleteVectorsBuilder::new()
+        .points_selector(Filter::default())
+        .vectors(VectorsSelector::default())
+        .build();
+    let clear_payload = ClearPayloadBuilder::new().points(Filter::default()).build();
     UpdateBatchPointsBuilder::new(
         "my_collection",
         [
-            Operation::from(upsert.build()).into(),
-            Operation::from(update_vectors.build()).into(),
+            Operation::from(upsert).into(),
+            Operation::from(update_vectors).into(),
+            Operation::from(set_payload).into(),
+            Operation::from(overwrite_payload).into(),
+            Operation::from(delete_payload).into(),
+            Operation::from(delete_vectors).into(),
+            Operation::from(clear_payload).into(),
         ],
     )
     .build();
