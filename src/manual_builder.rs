@@ -20,14 +20,16 @@ pub mod points_update_operation {
         PointStructList, SetPayload, UpdateVectors,
     };
     use crate::qdrant::{
-        points_selector, PointStruct, PointVectors, PointsSelector, ShardKeySelector, Value,
-        VectorsSelector,
+        points_selector, Filter, PointStruct, PointVectors, PointsSelector, ShardKeySelector,
+        UpdateMode, Value, VectorsSelector,
     };
 
     #[derive(Clone)]
     pub struct PointStructListBuilder {
         points: Vec<PointStruct>,
         shard_key_selector: Option<ShardKeySelector>,
+        update_filter: Option<Filter>,
+        update_mode: Option<i32>,
     }
 
     impl PointStructListBuilder {
@@ -35,6 +37,8 @@ pub mod points_update_operation {
             Self {
                 points: points.into(),
                 shard_key_selector: None,
+                update_filter: None,
+                update_mode: None,
             }
         }
 
@@ -47,13 +51,26 @@ pub mod points_update_operation {
             self
         }
 
+        /// Filter to apply when updating existing points. Only points matching this filter will be updated.
+        /// Points that don't match will keep their current state. New points will be inserted regardless of the filter.
+        pub fn update_filter(&mut self, update_filter: impl Into<Filter>) -> &mut Self {
+            self.update_filter = Some(update_filter.into());
+            self
+        }
+
+        /// Mode of the upsert operation: insert_only, upsert (default), update_only
+        pub fn update_mode(&mut self, update_mode: UpdateMode) -> &mut Self {
+            self.update_mode = Some(update_mode.into());
+            self
+        }
+
         fn build_inner(&self) -> Result<PointStructList, ()> {
             let builder = self.clone();
             Ok(PointStructList {
                 points: builder.points,
                 shard_key_selector: builder.shard_key_selector,
-                update_filter: None,
-                update_mode: None,
+                update_filter: builder.update_filter,
+                update_mode: builder.update_mode,
             })
         }
     }
@@ -226,6 +243,7 @@ pub mod points_update_operation {
     pub struct UpdateVectorsBuilder {
         points: Vec<PointVectors>,
         shard_key_selector: Option<ShardKeySelector>,
+        update_filter: Option<Filter>,
     }
 
     impl UpdateVectorsBuilder {
@@ -233,6 +251,7 @@ pub mod points_update_operation {
             Self {
                 points: points.into(),
                 shard_key_selector: None,
+                update_filter: None,
             }
         }
 
@@ -245,12 +264,18 @@ pub mod points_update_operation {
             self
         }
 
+        /// If specified, only points that match this filter will be updated
+        pub fn update_filter(&mut self, update_filter: impl Into<Filter>) -> &mut Self {
+            self.update_filter = Some(update_filter.into());
+            self
+        }
+
         fn build_inner(&self) -> Result<UpdateVectors, ()> {
             let builder = self.clone();
             Ok(UpdateVectors {
                 points: builder.points,
                 shard_key_selector: builder.shard_key_selector,
-                update_filter: None,
+                update_filter: builder.update_filter,
             })
         }
     }
@@ -433,5 +458,40 @@ impl SnapshotDownloadBuilder {
 impl From<SnapshotDownloadBuilder> for SnapshotDownload {
     fn from(value: SnapshotDownloadBuilder) -> Self {
         value.build()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::points_update_operation::{PointStructListBuilder, UpdateVectorsBuilder};
+    use crate::qdrant::{Condition, Filter, PointStruct, PointVectors, UpdateMode};
+
+    #[test]
+    fn point_struct_list_update_options() {
+        let filter = Filter::must([Condition::matches("version", 1)]);
+
+        let mut builder = PointStructListBuilder::new(vec![PointStruct::default()]);
+        builder
+            .update_filter(filter.clone())
+            .update_mode(UpdateMode::UpdateOnly);
+        let list = builder.build();
+        assert_eq!(list.update_filter, Some(filter));
+        assert_eq!(list.update_mode, Some(UpdateMode::UpdateOnly.into()));
+
+        let list = PointStructListBuilder::new(vec![PointStruct::default()]).build();
+        assert_eq!(list.update_filter, None);
+        assert_eq!(list.update_mode, None);
+    }
+
+    #[test]
+    fn update_vectors_update_filter() {
+        let filter = Filter::must([Condition::matches("version", 1)]);
+
+        let mut builder = UpdateVectorsBuilder::new(vec![PointVectors::default()]);
+        builder.update_filter(filter.clone());
+        assert_eq!(builder.build().update_filter, Some(filter));
+
+        let update = UpdateVectorsBuilder::new(vec![PointVectors::default()]).build();
+        assert_eq!(update.update_filter, None);
     }
 }
