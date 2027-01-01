@@ -145,6 +145,7 @@ impl QdrantServerless {
 
     async fn with_collections_client<T, O: Future<Output = Result<T, Status>>>(
         &self,
+        allow_retry: bool,
         f: impl Fn(CollectionsServiceClient<InterceptedService<Channel, MetadataInterceptor>>) -> O,
     ) -> QdrantResult<T> {
         let result = self
@@ -162,7 +163,7 @@ impl QdrantServerless {
                     }
                     f(client)
                 },
-                true,
+                allow_retry,
             )
             .await?;
         Ok(result)
@@ -240,7 +241,7 @@ impl QdrantServerless {
             config: Some(collection_config_to_grpc(&config)),
         };
         let request = &request;
-        self.with_collections_client(|mut api| async move {
+        self.with_collections_client(false, |mut api| async move {
             let response = api.create_collection(request.clone()).await?.into_inner();
             Ok(CreateCollectionResult {
                 collection_name: response.collection_name,
@@ -260,7 +261,7 @@ impl QdrantServerless {
             collection_name: collection_name.into(),
         };
         let request = &request;
-        self.with_collections_client(|mut api| async move {
+        self.with_collections_client(false, |mut api| async move {
             let response = api.delete_collection(request.clone()).await?.into_inner();
             Ok(DeleteCollectionResult {
                 deleted: response.deleted,
@@ -283,7 +284,7 @@ impl QdrantServerless {
         };
         let request = &request;
         let response = self
-            .with_collections_client(|mut api| async move {
+            .with_collections_client(true, |mut api| async move {
                 Ok(api.get_collection(request.clone()).await?.into_inner())
             })
             .await?;
@@ -347,7 +348,7 @@ impl QdrantServerless {
             offset_token,
         };
         let request = &request;
-        self.with_collections_client(|mut api| async move {
+        self.with_collections_client(true, |mut api| async move {
             let response = api.list_collections(request.clone()).await?.into_inner();
             Ok(CollectionsList {
                 collections: response
@@ -600,7 +601,67 @@ fn normalize_serverless_url(url: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    use tokio::io::AsyncReadExt;
+    use tokio::net::TcpListener;
+
     use super::*;
+    use crate::serverless::{DenseVectorConfig, Distance};
+
+    const COLLECTION: &str = "retry-test-collection";
+
+    /// Starts a server that closes the connection once it has read a request for [`COLLECTION`],
+    /// without answering. Returns a client for it and the number of requests it has read.
+    async fn client_with_broken_connections() -> (QdrantServerless, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let uri = format!("http://{}", listener.local_addr().unwrap());
+        let requests = Arc::new(AtomicUsize::new(0));
+        let received = requests.clone();
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let mut data = Vec::new();
+                while matches!(socket.read_buf(&mut data).await, Ok(n) if n > 0) {
+                    if data
+                        .windows(COLLECTION.len())
+                        .any(|window| window == COLLECTION.as_bytes())
+                    {
+                        received.fetch_add(1, Ordering::Relaxed);
+                        break;
+                    }
+                }
+            }
+        });
+        let client = QdrantServerless::from_url(&uri).build().unwrap();
+        (client, requests)
+    }
+
+    #[tokio::test]
+    async fn create_collection_is_not_resent() {
+        let (client, requests) = client_with_broken_connections().await;
+        let config =
+            CollectionConfig::new().dense_vector(DenseVectorConfig::new(4, Distance::Cosine));
+        client
+            .create_collection(COLLECTION, config)
+            .await
+            .unwrap_err();
+        assert_eq!(requests.load(Ordering::Relaxed), 1);
+    }
+
+    #[tokio::test]
+    async fn delete_collection_is_not_resent() {
+        let (client, requests) = client_with_broken_connections().await;
+        client.delete_collection(COLLECTION).await.unwrap_err();
+        assert_eq!(requests.load(Ordering::Relaxed), 1);
+    }
+
+    #[tokio::test]
+    async fn get_collection_is_resent_once() {
+        let (client, requests) = client_with_broken_connections().await;
+        client.get_collection(COLLECTION).await.unwrap_err();
+        assert_eq!(requests.load(Ordering::Relaxed), 2);
+    }
 
     #[test]
     fn normalize_adds_default_port() {
