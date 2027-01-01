@@ -18,11 +18,12 @@ use tonic::Status;
 
 use crate::auth::MetadataInterceptor;
 use crate::config::{AsOptionApiKey, AsTimeout, CompressionEncoding, QdrantConfig};
+use crate::qdrant::points_update_operation::Operation;
 use crate::qdrant::{
     ClearPayloadPoints, CountPoints, CountResponse, DeletePayloadPoints, DeletePointVectors,
     DeletePoints, FacetCounts, FacetResponse, GetPoints, GetResponse, PointsOperationResponse,
-    QueryBatchPoints, QueryBatchResponse, QueryGroupsResponse, QueryPointGroups, QueryPoints,
-    QueryResponse, ScrollPoints, ScrollResponse, SetPayloadPoints, UpdateBatchPoints,
+    PrefetchQuery, QueryBatchPoints, QueryBatchResponse, QueryGroupsResponse, QueryPointGroups,
+    QueryPoints, QueryResponse, ScrollPoints, ScrollResponse, SetPayloadPoints, UpdateBatchPoints,
     UpdateBatchResponse, UpdatePointVectors, UpsertPoints,
 };
 use crate::qdrant_client::QdrantResult;
@@ -400,10 +401,7 @@ impl QdrantServerless {
         request: impl Into<QueryPointGroups>,
     ) -> QdrantResult<QueryGroupsResponse> {
         let mut request = request.into();
-        request.read_consistency = None;
-        request.shard_key_selector = None;
-        request.lookup_from = None;
-        request.with_lookup = None;
+        sanitize_query_point_groups(&mut request);
         self.points.query_groups(request).await
     }
 
@@ -556,13 +554,16 @@ impl QdrantServerless {
 
     /// Batch point update operations.
     ///
+    /// Clears `ordering`, and `shard_key_selector`, `update_filter` and `update_mode`
+    /// in every operation.
+    ///
     /// Operations with filter-based selectors are rejected by the serverless service.
     pub async fn batch_update_points(
         &self,
         request: impl Into<UpdateBatchPoints>,
     ) -> QdrantResult<UpdateBatchResponse> {
         let mut request = request.into();
-        request.ordering = None;
+        sanitize_update_batch_points(&mut request);
         self.points.update_points_batch(request).await
     }
 }
@@ -571,6 +572,52 @@ fn sanitize_query_points(request: &mut QueryPoints) {
     request.read_consistency = None;
     request.shard_key_selector = None;
     request.lookup_from = None;
+    sanitize_prefetch(&mut request.prefetch);
+}
+
+fn sanitize_query_point_groups(request: &mut QueryPointGroups) {
+    request.read_consistency = None;
+    request.shard_key_selector = None;
+    request.lookup_from = None;
+    request.with_lookup = None;
+    sanitize_prefetch(&mut request.prefetch);
+}
+
+fn sanitize_prefetch(prefetch: &mut [PrefetchQuery]) {
+    for query in prefetch {
+        query.lookup_from = None;
+        sanitize_prefetch(&mut query.prefetch);
+    }
+}
+
+fn sanitize_update_batch_points(request: &mut UpdateBatchPoints) {
+    request.ordering = None;
+    for operation in request
+        .operations
+        .iter_mut()
+        .filter_map(|operation| operation.operation.as_mut())
+    {
+        match operation {
+            Operation::Upsert(upsert) => {
+                upsert.shard_key_selector = None;
+                upsert.update_filter = None;
+                upsert.update_mode = None;
+            }
+            Operation::UpdateVectors(update) => {
+                update.shard_key_selector = None;
+                update.update_filter = None;
+            }
+            Operation::SetPayload(set) => set.shard_key_selector = None,
+            Operation::OverwritePayload(overwrite) => overwrite.shard_key_selector = None,
+            Operation::DeletePayload(delete) => delete.shard_key_selector = None,
+            Operation::ClearPayload(clear) => clear.shard_key_selector = None,
+            Operation::DeleteVectors(delete) => delete.shard_key_selector = None,
+            Operation::DeletePoints(delete) => delete.shard_key_selector = None,
+            // Only a points selector, nothing to clear.
+            #[allow(deprecated)]
+            Operation::DeleteDeprecated(_) | Operation::ClearPayloadDeprecated(_) => {}
+        }
+    }
 }
 
 /// Ensure a serverless URL uses port 443 when none is specified.
@@ -601,6 +648,14 @@ fn normalize_serverless_url(url: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::qdrant::points_update_operation::{
+        ClearPayload, DeletePayload, DeletePoints, DeleteVectors, OverwritePayload,
+        PointStructList, SetPayload, UpdateVectors,
+    };
+    use crate::qdrant::{
+        Condition, Filter, LookupLocation, PointStruct, PointsSelector, PointsUpdateOperation,
+        ShardKeySelector, UpdateMode, WriteOrdering,
+    };
 
     #[test]
     fn normalize_adds_default_port() {
@@ -626,5 +681,112 @@ mod tests {
         );
         assert_eq!(client.points.config.api_key.as_deref(), Some("secret"));
         assert!(!client.points.config.check_compatibility);
+    }
+
+    fn nested_prefetch(lookup_from: Option<LookupLocation>) -> Vec<PrefetchQuery> {
+        let inner = PrefetchQuery {
+            using: Some("inner".to_string()),
+            lookup_from: lookup_from.clone(),
+            ..Default::default()
+        };
+        vec![PrefetchQuery {
+            prefetch: vec![inner],
+            using: Some("outer".to_string()),
+            lookup_from,
+            ..Default::default()
+        }]
+    }
+
+    #[test]
+    fn query_clears_lookup_from_in_prefetch() {
+        let mut request = QueryPoints {
+            prefetch: nested_prefetch(Some(LookupLocation::default())),
+            ..Default::default()
+        };
+        sanitize_query_points(&mut request);
+        assert_eq!(request.prefetch, nested_prefetch(None));
+    }
+
+    #[test]
+    fn query_groups_clears_lookup_from_in_prefetch() {
+        let mut request = QueryPointGroups {
+            prefetch: nested_prefetch(Some(LookupLocation::default())),
+            ..Default::default()
+        };
+        sanitize_query_point_groups(&mut request);
+        assert_eq!(request.prefetch, nested_prefetch(None));
+    }
+
+    /// A batch with every kind of operation, all of them using the given parameters.
+    fn update_batch(
+        ordering: Option<WriteOrdering>,
+        shard_key_selector: Option<ShardKeySelector>,
+        update_filter: Option<Filter>,
+        update_mode: Option<i32>,
+    ) -> UpdateBatchPoints {
+        let points = Some(PointsSelector::from(vec![1.into()]));
+        let operations = [
+            Some(Operation::Upsert(PointStructList {
+                points: vec![PointStruct::default()],
+                shard_key_selector: shard_key_selector.clone(),
+                update_filter: update_filter.clone(),
+                update_mode,
+            })),
+            Some(Operation::SetPayload(SetPayload {
+                points_selector: points.clone(),
+                shard_key_selector: shard_key_selector.clone(),
+                ..Default::default()
+            })),
+            Some(Operation::OverwritePayload(OverwritePayload {
+                points_selector: points.clone(),
+                shard_key_selector: shard_key_selector.clone(),
+                ..Default::default()
+            })),
+            Some(Operation::DeletePayload(DeletePayload {
+                points_selector: points.clone(),
+                shard_key_selector: shard_key_selector.clone(),
+                ..Default::default()
+            })),
+            Some(Operation::UpdateVectors(UpdateVectors {
+                shard_key_selector: shard_key_selector.clone(),
+                update_filter,
+                ..Default::default()
+            })),
+            Some(Operation::DeleteVectors(DeleteVectors {
+                points_selector: points.clone(),
+                shard_key_selector: shard_key_selector.clone(),
+                ..Default::default()
+            })),
+            Some(Operation::DeletePoints(DeletePoints {
+                points: points.clone(),
+                shard_key_selector: shard_key_selector.clone(),
+            })),
+            Some(Operation::ClearPayload(ClearPayload {
+                points,
+                shard_key_selector,
+            })),
+            None,
+        ];
+        UpdateBatchPoints {
+            collection_name: "my-collection".to_string(),
+            operations: operations
+                .into_iter()
+                .map(|operation| PointsUpdateOperation { operation })
+                .collect(),
+            ordering,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn batch_update_clears_unsupported_fields_in_operations() {
+        let mut request = update_batch(
+            Some(WriteOrdering::default()),
+            Some(ShardKeySelector::default()),
+            Some(Filter::must([Condition::matches("in_stock", true)])),
+            Some(UpdateMode::InsertOnly.into()),
+        );
+        sanitize_update_batch_points(&mut request);
+        assert_eq!(request, update_batch(None, None, None, None));
     }
 }
