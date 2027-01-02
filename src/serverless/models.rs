@@ -116,7 +116,7 @@ impl SparseVectorConfig {
 /// Prefix matching options for a keyword index. Presence enables prefix matching.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct KeywordPrefixParams;
+pub struct KeywordPrefixParams {}
 
 /// Exact match on string values, e.g. `color: "red"`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -136,7 +136,7 @@ impl KeywordIndex {
 
     /// Enable prefix matching on this keyword field.
     pub fn with_prefix(mut self) -> Self {
-        self.prefix = Some(KeywordPrefixParams);
+        self.prefix = Some(KeywordPrefixParams {});
         self
     }
 
@@ -830,4 +830,109 @@ pub struct CollectionsList {
     pub next_offset_token: Option<String>,
     /// Time spent to process the request, in seconds.
     pub time: f64,
+}
+
+#[cfg(all(test, feature = "serde"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keyword_index_with_prefix_serde_roundtrip() {
+        let index = KeywordIndex::new().with_prefix();
+        let value = serde_json::to_value(&index).unwrap();
+        assert_eq!(value, serde_json::json!({"prefix": {}, "nested": null}));
+
+        let json = serde_json::to_string(&index).unwrap();
+        let roundtrip: KeywordIndex = serde_json::from_str(&json).unwrap();
+        assert_eq!(roundtrip, index);
+        assert_eq!(roundtrip.prefix, Some(KeywordPrefixParams {}));
+
+        let nested = KeywordIndex::new().with_prefix().nested("offers");
+        let nested_value = serde_json::to_value(&nested).unwrap();
+        assert_eq!(
+            nested_value,
+            serde_json::json!({"prefix": {}, "nested": "offers"})
+        );
+        let nested_roundtrip: KeywordIndex =
+            serde_json::from_str(&serde_json::to_string(&nested).unwrap()).unwrap();
+        assert_eq!(nested_roundtrip, nested);
+    }
+
+    #[test]
+    fn keyword_index_without_prefix_roundtrip() {
+        let without_prefix = KeywordIndex::new();
+        assert_eq!(
+            serde_json::to_value(&without_prefix).unwrap(),
+            serde_json::json!({"prefix": null, "nested": null})
+        );
+        let roundtrip: KeywordIndex =
+            serde_json::from_str(&serde_json::to_string(&without_prefix).unwrap()).unwrap();
+        assert_eq!(roundtrip, without_prefix);
+        assert!(roundtrip.prefix.is_none());
+
+        assert_eq!(
+            serde_json::from_str::<KeywordIndex>(r#"{"prefix":null}"#).unwrap(),
+            KeywordIndex::new()
+        );
+        assert_eq!(
+            serde_json::from_str::<KeywordIndex>("{}").unwrap(),
+            KeywordIndex::new()
+        );
+    }
+
+    #[test]
+    fn keyword_index_prefix_deserialization_cases() {
+        assert_eq!(
+            serde_json::from_str::<KeywordIndex>(r#"{"prefix":{}}"#).unwrap(),
+            KeywordIndex::new().with_prefix()
+        );
+        assert_eq!(
+            serde_json::from_str::<KeywordIndex>(r#"{"prefix":{"future_opt":true}}"#).unwrap(),
+            KeywordIndex::new().with_prefix()
+        );
+        assert!(serde_json::from_str::<KeywordIndex>(r#"{"prefix":true}"#).is_err());
+        assert_eq!(
+            serde_json::to_value(KeywordPrefixParams {}).unwrap(),
+            serde_json::json!({})
+        );
+        assert_eq!(
+            serde_json::from_str::<KeywordPrefixParams>("{}").unwrap(),
+            KeywordPrefixParams {}
+        );
+        assert!(serde_json::from_str::<KeywordPrefixParams>("null").is_err());
+    }
+
+    #[test]
+    fn keyword_prefix_in_payload_index_collection_config_and_info() {
+        let payload_index = PayloadIndex::Keyword(KeywordIndex::new().with_prefix());
+        assert_eq!(
+            serde_json::to_value(&payload_index).unwrap(),
+            serde_json::json!({"type": "keyword", "prefix": {}, "nested": null})
+        );
+        let payload_roundtrip: PayloadIndex =
+            serde_json::from_str(&serde_json::to_string(&payload_index).unwrap()).unwrap();
+        assert_eq!(payload_roundtrip, payload_index);
+
+        let config =
+            CollectionConfig::new().payload_index("user_id", KeywordIndex::new().with_prefix());
+        let config_roundtrip: CollectionConfig =
+            serde_json::from_str(&serde_json::to_string(&config).unwrap()).unwrap();
+        assert_eq!(config_roundtrip, config);
+
+        let info = CollectionInfo {
+            exists: true,
+            config: Some(config),
+            point_count: Some(42),
+            status: Some(CollectionStatus::Green),
+            size_bytes: Some(1024),
+            indexed_vectors_count: Some(42),
+            updates: Some(UpdatesInfo {
+                status: UpdatesStatus::Applied,
+            }),
+            time: 0.01,
+        };
+        let info_roundtrip: CollectionInfo =
+            serde_json::from_str(&serde_json::to_string(&info).unwrap()).unwrap();
+        assert_eq!(info_roundtrip, info);
+    }
 }
