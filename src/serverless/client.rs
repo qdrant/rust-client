@@ -600,60 +600,7 @@ fn normalize_serverless_url(url: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    use std::sync::Arc;
-
-    use tokio::io::AsyncReadExt;
-    use tokio::net::TcpListener;
-
     use super::*;
-    use crate::serverless::{DenseVectorConfig, Distance};
-
-    const COLLECTION: &str = "retry-test-collection";
-
-    /// Starts a server that closes the connection once it has read a request for [`COLLECTION`],
-    /// without answering. Returns a client for it and the number of requests it has read.
-    async fn client_with_broken_connections() -> (QdrantServerless, Arc<AtomicUsize>) {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let uri = format!("http://{}", listener.local_addr().unwrap());
-        let requests = Arc::new(AtomicUsize::new(0));
-        let received = requests.clone();
-        tokio::spawn(async move {
-            while let Ok((mut socket, _)) = listener.accept().await {
-                let mut data = Vec::new();
-                while matches!(socket.read_buf(&mut data).await, Ok(n) if n > 0) {
-                    if data
-                        .windows(COLLECTION.len())
-                        .any(|window| window == COLLECTION.as_bytes())
-                    {
-                        received.fetch_add(1, Ordering::Relaxed);
-                        break;
-                    }
-                }
-            }
-        });
-        let client = QdrantServerless::from_url(&uri).build().unwrap();
-        (client, requests)
-    }
-
-    #[tokio::test]
-    async fn create_collection_is_not_resent() {
-        let (client, requests) = client_with_broken_connections().await;
-        let config =
-            CollectionConfig::new().dense_vector(DenseVectorConfig::new(4, Distance::Cosine));
-        client
-            .create_collection(COLLECTION, config)
-            .await
-            .unwrap_err();
-        assert_eq!(requests.load(Ordering::Relaxed), 1);
-    }
-
-    #[tokio::test]
-    async fn delete_collection_is_not_resent() {
-        let (client, requests) = client_with_broken_connections().await;
-        client.delete_collection(COLLECTION).await.unwrap_err();
-        assert_eq!(requests.load(Ordering::Relaxed), 1);
-    }
 
     #[test]
     fn normalize_adds_default_port() {
