@@ -145,7 +145,6 @@ impl QdrantServerless {
 
     async fn with_collections_client<T, O: Future<Output = Result<T, Status>>>(
         &self,
-        allow_retry: bool,
         f: impl Fn(CollectionsServiceClient<InterceptedService<Channel, MetadataInterceptor>>) -> O,
     ) -> QdrantResult<T> {
         let result = self
@@ -163,7 +162,7 @@ impl QdrantServerless {
                     }
                     f(client)
                 },
-                allow_retry,
+                false,
             )
             .await?;
         Ok(result)
@@ -241,7 +240,7 @@ impl QdrantServerless {
             config: Some(collection_config_to_grpc(&config)),
         };
         let request = &request;
-        self.with_collections_client(false, |mut api| async move {
+        self.with_collections_client(|mut api| async move {
             let response = api.create_collection(request.clone()).await?.into_inner();
             Ok(CreateCollectionResult {
                 collection_name: response.collection_name,
@@ -261,7 +260,7 @@ impl QdrantServerless {
             collection_name: collection_name.into(),
         };
         let request = &request;
-        self.with_collections_client(false, |mut api| async move {
+        self.with_collections_client(|mut api| async move {
             let response = api.delete_collection(request.clone()).await?.into_inner();
             Ok(DeleteCollectionResult {
                 deleted: response.deleted,
@@ -284,7 +283,7 @@ impl QdrantServerless {
         };
         let request = &request;
         let response = self
-            .with_collections_client(true, |mut api| async move {
+            .with_collections_client(|mut api| async move {
                 Ok(api.get_collection(request.clone()).await?.into_inner())
             })
             .await?;
@@ -348,7 +347,7 @@ impl QdrantServerless {
             offset_token,
         };
         let request = &request;
-        self.with_collections_client(true, |mut api| async move {
+        self.with_collections_client(|mut api| async move {
             let response = api.list_collections(request.clone()).await?.into_inner();
             Ok(CollectionsList {
                 collections: response
@@ -657,10 +656,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn get_collection_is_resent_once() {
+    async fn get_collection_is_not_resent() {
         let (client, requests) = client_with_broken_connections().await;
         client.get_collection(COLLECTION).await.unwrap_err();
-        assert_eq!(requests.load(Ordering::Relaxed), 2);
+        assert_eq!(requests.load(Ordering::Relaxed), 1);
     }
 
     #[test]
