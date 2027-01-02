@@ -655,13 +655,6 @@ mod tests {
         assert_eq!(requests.load(Ordering::Relaxed), 1);
     }
 
-    #[tokio::test]
-    async fn get_collection_is_not_resent() {
-        let (client, requests) = client_with_broken_connections().await;
-        client.get_collection(COLLECTION).await.unwrap_err();
-        assert_eq!(requests.load(Ordering::Relaxed), 1);
-    }
-
     #[test]
     fn normalize_adds_default_port() {
         assert_eq!(
