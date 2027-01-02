@@ -22,8 +22,8 @@ use crate::qdrant::points_update_operation::Operation;
 use crate::qdrant::{
     ClearPayloadPoints, CountPoints, CountResponse, DeletePayloadPoints, DeletePointVectors,
     DeletePoints, FacetCounts, FacetResponse, GetPoints, GetResponse, PointsOperationResponse,
-    PrefetchQuery, QueryBatchPoints, QueryBatchResponse, QueryGroupsResponse, QueryPointGroups,
-    QueryPoints, QueryResponse, ScrollPoints, ScrollResponse, SetPayloadPoints, UpdateBatchPoints,
+    QueryBatchPoints, QueryBatchResponse, QueryGroupsResponse, QueryPointGroups, QueryPoints,
+    QueryResponse, ScrollPoints, ScrollResponse, SetPayloadPoints, UpdateBatchPoints,
     UpdateBatchResponse, UpdatePointVectors, UpsertPoints,
 };
 use crate::qdrant_client::QdrantResult;
@@ -52,9 +52,11 @@ pub const DEFAULT_SERVERLESS_GRPC_PORT: u16 = 443;
 /// the API may change without notice and is not ready for production or general use.
 ///
 /// Point operations behave like in the regular [`Qdrant`] client, except that
-/// parameters serverless does not support (read consistency, shard selection,
-/// write ordering, filtered updates, cross-collection lookups) are cleared
-/// before the request is sent. Collection management uses the simplified
+/// parameters that have no meaning in serverless (read consistency, shard
+/// selection, write ordering) are cleared before the request is sent. Parameters
+/// that change which points are written or matched are always sent: the service
+/// rejects the ones it does not support (filtered updates, cross-collection
+/// lookups) instead of ignoring them. Collection management uses the simplified
 /// serverless API: only the tenant-facing configuration is exposed; storage
 /// internals (quantization, WAL, segments, ...) are decided by the serverless
 /// manager.
@@ -370,10 +372,16 @@ impl QdrantServerless {
 
 /// # Point operations
 ///
-/// Same semantics as the regular client, minus parameters serverless does not
-/// support. Unsupported fields on the request (`read_consistency`,
-/// `shard_key_selector`, `ordering`, `lookup_from`, `with_lookup`,
-/// `update_filter`, `update_mode`) are cleared before the RPC.
+/// Same semantics as the regular client, minus parameters that have no meaning in
+/// serverless: `read_consistency`, `shard_key_selector` and `ordering` are cleared
+/// before the RPC.
+///
+/// Everything else is sent as is, because dropping it would silently change the
+/// result of the request:
+/// - `update_mode` is supported.
+/// - `update_filter` is rejected by the service.
+/// - `lookup_from` and `with_lookup` are supported within the same collection, and
+///   rejected by the service for any other collection.
 impl QdrantServerless {
     /// Query points in a collection.
     pub async fn query(&self, request: impl Into<QueryPoints>) -> QdrantResult<QueryResponse> {
@@ -401,7 +409,8 @@ impl QdrantServerless {
         request: impl Into<QueryPointGroups>,
     ) -> QdrantResult<QueryGroupsResponse> {
         let mut request = request.into();
-        sanitize_query_point_groups(&mut request);
+        request.read_consistency = None;
+        request.shard_key_selector = None;
         self.points.query_groups(request).await
     }
 
@@ -459,7 +468,8 @@ impl QdrantServerless {
 
     /// Insert or update points.
     ///
-    /// Clears `ordering`, `shard_key_selector`, `update_filter`, and `update_mode`.
+    /// Clears `ordering` and `shard_key_selector`. `update_mode` is supported;
+    /// requests with an `update_filter` are rejected by the serverless service.
     pub async fn upsert_points(
         &self,
         request: impl Into<UpsertPoints>,
@@ -467,12 +477,14 @@ impl QdrantServerless {
         let mut request = request.into();
         request.ordering = None;
         request.shard_key_selector = None;
-        request.update_filter = None;
-        request.update_mode = None;
+        // Don't clear `update_mode` and `update_filter`: a conditional write would become
+        // an unconditional one and could overwrite points.
         self.points.upsert_points(request).await
     }
 
     /// Update vectors of existing points.
+    ///
+    /// Requests with an `update_filter` are rejected by the serverless service.
     pub async fn update_vectors(
         &self,
         request: impl Into<UpdatePointVectors>,
@@ -480,7 +492,6 @@ impl QdrantServerless {
         let mut request = request.into();
         request.ordering = None;
         request.shard_key_selector = None;
-        request.update_filter = None;
         self.points.update_vectors(request).await
     }
 
@@ -554,10 +565,10 @@ impl QdrantServerless {
 
     /// Batch point update operations.
     ///
-    /// Clears `ordering`, and `shard_key_selector`, `update_filter` and `update_mode`
-    /// in every operation.
+    /// Clears `ordering`, and `shard_key_selector` in every operation.
     ///
-    /// Operations with filter-based selectors are rejected by the serverless service.
+    /// Operations with filter-based selectors or an `update_filter` are rejected by the
+    /// serverless service.
     pub async fn batch_update_points(
         &self,
         request: impl Into<UpdateBatchPoints>,
@@ -571,23 +582,6 @@ impl QdrantServerless {
 fn sanitize_query_points(request: &mut QueryPoints) {
     request.read_consistency = None;
     request.shard_key_selector = None;
-    request.lookup_from = None;
-    sanitize_prefetch(&mut request.prefetch);
-}
-
-fn sanitize_query_point_groups(request: &mut QueryPointGroups) {
-    request.read_consistency = None;
-    request.shard_key_selector = None;
-    request.lookup_from = None;
-    request.with_lookup = None;
-    sanitize_prefetch(&mut request.prefetch);
-}
-
-fn sanitize_prefetch(prefetch: &mut [PrefetchQuery]) {
-    for query in prefetch {
-        query.lookup_from = None;
-        sanitize_prefetch(&mut query.prefetch);
-    }
 }
 
 fn sanitize_update_batch_points(request: &mut UpdateBatchPoints) {
@@ -598,15 +592,8 @@ fn sanitize_update_batch_points(request: &mut UpdateBatchPoints) {
         .filter_map(|operation| operation.operation.as_mut())
     {
         match operation {
-            Operation::Upsert(upsert) => {
-                upsert.shard_key_selector = None;
-                upsert.update_filter = None;
-                upsert.update_mode = None;
-            }
-            Operation::UpdateVectors(update) => {
-                update.shard_key_selector = None;
-                update.update_filter = None;
-            }
+            Operation::Upsert(upsert) => upsert.shard_key_selector = None,
+            Operation::UpdateVectors(update) => update.shard_key_selector = None,
             Operation::SetPayload(set) => set.shard_key_selector = None,
             Operation::OverwritePayload(overwrite) => overwrite.shard_key_selector = None,
             Operation::DeletePayload(delete) => delete.shard_key_selector = None,
@@ -653,8 +640,8 @@ mod tests {
         PointStructList, SetPayload, UpdateVectors,
     };
     use crate::qdrant::{
-        Condition, Filter, LookupLocation, PointStruct, PointsSelector, PointsUpdateOperation,
-        ShardKeySelector, UpdateMode, WriteOrdering,
+        Condition, Filter, PointStruct, PointsSelector, PointsUpdateOperation, ShardKeySelector,
+        UpdateMode, WriteOrdering,
     };
 
     #[test]
@@ -681,40 +668,6 @@ mod tests {
         );
         assert_eq!(client.points.config.api_key.as_deref(), Some("secret"));
         assert!(!client.points.config.check_compatibility);
-    }
-
-    fn nested_prefetch(lookup_from: Option<LookupLocation>) -> Vec<PrefetchQuery> {
-        let inner = PrefetchQuery {
-            using: Some("inner".to_string()),
-            lookup_from: lookup_from.clone(),
-            ..Default::default()
-        };
-        vec![PrefetchQuery {
-            prefetch: vec![inner],
-            using: Some("outer".to_string()),
-            lookup_from,
-            ..Default::default()
-        }]
-    }
-
-    #[test]
-    fn query_clears_lookup_from_in_prefetch() {
-        let mut request = QueryPoints {
-            prefetch: nested_prefetch(Some(LookupLocation::default())),
-            ..Default::default()
-        };
-        sanitize_query_points(&mut request);
-        assert_eq!(request.prefetch, nested_prefetch(None));
-    }
-
-    #[test]
-    fn query_groups_clears_lookup_from_in_prefetch() {
-        let mut request = QueryPointGroups {
-            prefetch: nested_prefetch(Some(LookupLocation::default())),
-            ..Default::default()
-        };
-        sanitize_query_point_groups(&mut request);
-        assert_eq!(request.prefetch, nested_prefetch(None));
     }
 
     /// A batch with every kind of operation, all of them using the given parameters.
@@ -779,14 +732,19 @@ mod tests {
     }
 
     #[test]
-    fn batch_update_clears_unsupported_fields_in_operations() {
+    fn batch_update_clears_shard_key_and_keeps_update_conditions() {
+        let update_filter = Some(Filter::must([Condition::matches("in_stock", true)]));
+        let update_mode = Some(UpdateMode::InsertOnly.into());
         let mut request = update_batch(
             Some(WriteOrdering::default()),
             Some(ShardKeySelector::default()),
-            Some(Filter::must([Condition::matches("in_stock", true)])),
-            Some(UpdateMode::InsertOnly.into()),
+            update_filter.clone(),
+            update_mode,
         );
         sanitize_update_batch_points(&mut request);
-        assert_eq!(request, update_batch(None, None, None, None));
+        assert_eq!(
+            request,
+            update_batch(None, None, update_filter, update_mode)
+        );
     }
 }
