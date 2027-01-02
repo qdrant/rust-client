@@ -166,7 +166,7 @@ async fn main() -> Result<(), QdrantError> {
 Or run the example from this project directly:
 
 ```bash
-cargo run --example search
+cargo run --example query
 ```
 
 ## Qdrant Cloud
