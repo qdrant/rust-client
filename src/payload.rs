@@ -1,8 +1,6 @@
 use std::collections::HashMap;
 
 #[cfg(feature = "serde")]
-use serde::de::IntoDeserializer;
-#[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
 use crate::qdrant::{GeoPoint, Struct, Value};
@@ -100,9 +98,7 @@ impl Payload {
     /// ```
     #[cfg(feature = "serde")]
     pub fn deserialize<T: serde::de::DeserializeOwned>(self) -> Result<T, QdrantError> {
-        Ok(T::deserialize(
-            Struct { fields: self.0 }.into_deserializer(),
-        )?)
+        Ok(T::deserialize(Value::from(self))?)
     }
 }
 
@@ -308,5 +304,121 @@ mod tests {
         let payload: Payload = Payload::try_from(json_value).unwrap();
 
         eprintln!("payload = {payload:#?}");
+    }
+
+    #[test]
+    fn deserialize_newtype_struct() {
+        #[derive(Deserialize, Serialize, Debug, PartialEq)]
+        struct Inner {
+            city: String,
+            count: u32,
+        }
+
+        #[derive(Deserialize, Serialize, Debug, PartialEq)]
+        struct Wrapper(Inner);
+
+        #[derive(Deserialize, Serialize, Debug, PartialEq)]
+        struct Outer(Wrapper);
+
+        #[derive(Deserialize, Serialize, Debug, PartialEq)]
+        struct MapWrapper(HashMap<String, String>);
+
+        #[derive(Deserialize, Debug, PartialEq)]
+        struct IntWrapper(u32);
+
+        let expected = Wrapper(Inner {
+            city: "Berlin".to_string(),
+            count: 42,
+        });
+        let json_value = serde_json::to_value(&expected).unwrap();
+        let payload = Payload::try_from(json_value.clone()).unwrap();
+        assert_eq!(
+            serde_json::from_value::<Wrapper>(json_value).unwrap(),
+            expected
+        );
+        assert_eq!(payload.deserialize::<Wrapper>().unwrap(), expected);
+
+        let nested = Outer(expected);
+        let payload = Payload::try_from(serde_json::to_value(&nested).unwrap()).unwrap();
+        assert_eq!(payload.deserialize::<Outer>().unwrap(), nested);
+
+        let map_wrapper = MapWrapper(HashMap::from([("city".to_string(), "Berlin".to_string())]));
+        let payload = Payload::try_from(serde_json::to_value(&map_wrapper).unwrap()).unwrap();
+        assert_eq!(payload.deserialize::<MapWrapper>().unwrap(), map_wrapper);
+
+        let obj_json = json!({"city": "Berlin"});
+        let payload = Payload::try_from(obj_json.clone()).unwrap();
+        assert!(serde_json::from_value::<IntWrapper>(obj_json).is_err());
+        assert!(matches!(
+            payload.deserialize::<IntWrapper>(),
+            Err(QdrantError::PayloadDeserialization(_))
+        ));
+    }
+
+    #[test]
+    fn deserialize_top_level_option() {
+        #[derive(Deserialize, Debug, PartialEq)]
+        struct Inner {
+            city: String,
+            count: u32,
+        }
+
+        #[derive(Deserialize, Debug, PartialEq)]
+        struct Wrapper(Inner);
+
+        #[derive(Deserialize, Debug, PartialEq)]
+        struct OptWrapper(Option<Inner>);
+
+        let payload = Payload::try_from(json!({"city": "Berlin", "count": 42})).unwrap();
+        assert_eq!(
+            payload.clone().deserialize::<Option<Inner>>().unwrap(),
+            Some(Inner {
+                city: "Berlin".to_string(),
+                count: 42,
+            })
+        );
+        assert_eq!(
+            payload.clone().deserialize::<Option<Wrapper>>().unwrap(),
+            Some(Wrapper(Inner {
+                city: "Berlin".to_string(),
+                count: 42,
+            }))
+        );
+        assert_eq!(
+            payload.deserialize::<OptWrapper>().unwrap(),
+            OptWrapper(Some(Inner {
+                city: "Berlin".to_string(),
+                count: 42,
+            }))
+        );
+
+        assert_eq!(
+            serde_json::from_value::<Option<HashMap<String, String>>>(json!({})).unwrap(),
+            Some(HashMap::new())
+        );
+        assert_eq!(
+            Payload::new()
+                .deserialize::<Option<HashMap<String, String>>>()
+                .unwrap(),
+            Some(HashMap::new())
+        );
+
+        assert!(serde_json::from_value::<Option<Inner>>(json!({})).is_err());
+        assert!(matches!(
+            Payload::new().deserialize::<Option<Inner>>(),
+            Err(QdrantError::PayloadDeserialization(_))
+        ));
+    }
+
+    #[test]
+    fn deserialize_rejects_sequence_target() {
+        let json_value = json!({"a": 1, "b": 2});
+        let payload = Payload::try_from(json_value.clone()).unwrap();
+
+        assert!(serde_json::from_value::<Vec<(String, i32)>>(json_value).is_err());
+        assert!(matches!(
+            payload.deserialize::<Vec<(String, i32)>>(),
+            Err(QdrantError::PayloadDeserialization(_))
+        ));
     }
 }
