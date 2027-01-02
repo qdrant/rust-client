@@ -282,7 +282,7 @@ pub(crate) fn payload_index_to_grpc(model: &PayloadIndex) -> PayloadIndexConfig 
             payload_index_config::Index::Keyword(GrpcKeywordIndex {
                 prefix: prefix
                     .as_ref()
-                    .map(|KeywordPrefixParams| GrpcKeywordPrefixParams {}),
+                    .map(|KeywordPrefixParams {}| GrpcKeywordPrefixParams {}),
                 nested: nested.clone(),
             })
         }
@@ -353,7 +353,7 @@ pub(crate) fn payload_index_from_grpc(
             Ok(PayloadIndex::Keyword(KeywordIndex {
                 prefix: prefix
                     .as_ref()
-                    .map(|GrpcKeywordPrefixParams {}| KeywordPrefixParams),
+                    .map(|GrpcKeywordPrefixParams {}| KeywordPrefixParams {}),
                 nested: nested.clone(),
             }))
         }
