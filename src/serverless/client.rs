@@ -162,7 +162,7 @@ impl QdrantServerless {
                     }
                     f(client)
                 },
-                true,
+                false,
             )
             .await?;
         Ok(result)
